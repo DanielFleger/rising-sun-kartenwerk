@@ -954,3 +954,8 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
 @keyframes clan-blitz { 0%, 30% { box-shadow: 0 0 0 4px var(--clan), 0 0 24px var(--clan); } 100% { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .clan-kachel.blitz { animation: none; outline: 3px solid var(--clan); } }
 @media (max-width: 760px) { .suche { order: 2; flex-basis: 100%; max-width: none; margin: 0; } .suche-liste { min-width: 0; } }
+/* Neue Stufe als Plus-Feld unter der Tierliste */
+.stufe-neu { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; width: 100%; font: 600 1rem/1 inherit;
+  color: var(--tinte-2); background: transparent; border: 2px dashed var(--linie); border-radius: var(--rund); cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.stufe-neu span { font-size: 1.8rem; line-height: 1; font-weight: 400; }
+.stufe-neu:hover, .stufe-neu:focus-visible { color: var(--zinnober); border-color: var(--zinnober); background: rgba(217,69,47,.05); outline: none; }

@@ -170,6 +170,9 @@
       s.ids.forEach(id => { platziert.add(id); feld.appendChild(marke(nachId[id])); });
       behaelter.appendChild(reihe);
     });
+    const neu = document.createElement("button");                // neue Stufe: als Plus-Feld unter der letzten Stufe
+    neu.type = "button"; neu.className = "stufe-neu"; neu.innerHTML = '<span aria-hidden="true">+</span> ' + RS.esc(RS.t("tier.stufeNeu"));
+    behaelter.appendChild(neu);
     const pool = document.getElementById("pool");
     pool.textContent = "";
     detailZeigen();
@@ -386,7 +389,8 @@
         }
       });
       document.getElementById("tier-titel").addEventListener("input", ev => { z.titel = ev.target.value; sichern(); });
-      document.getElementById("tier-stufe").addEventListener("click", () => {
+      document.getElementById("stufen").addEventListener("click", ev => {
+        if (!ev.target.closest(".stufe-neu")) return;
         z.stufen.push({ id: "s" + Date.now().toString(36), name: RS.t("stufe.neu"), farbe: "#b9a68a", ids: [] }); sichern(); zeichnen();
       });
       document.getElementById("tier-leeren").addEventListener("click", () => {
