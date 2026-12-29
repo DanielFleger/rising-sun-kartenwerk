@@ -27,7 +27,7 @@
       RS.esc(RS.t("clans.filter." + k)) + " (" + zahl(k) + ")</button>").join("");
     RS.alleClans().filter(FILTER[f]).forEach(c => {
       const karte = document.createElement("article");
-      karte.className = "clan-kachel"; karte.style.setProperty("--clan", c.farbe);
+      karte.className = "clan-kachel"; karte.style.setProperty("--clan", c.farbe); karte.dataset.clan = c.id;
       const stufen = RS.ansichtTierlist.clanStufen(c.id);
       const oben = stufen.length ? stufen[0].ids : [], unten = stufen.length > 1 ? stufen[stufen.length - 1].ids : [];
       karte.innerHTML =

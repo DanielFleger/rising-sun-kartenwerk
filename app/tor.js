@@ -5,7 +5,7 @@
   "use strict";
   const SKRIPTE = ["app/fassung.js", "daten/karten.js", "daten/gruppen-clans.js", "daten/wappen.js", "app/basis.js", "app/zeichnen.js",
     "app/clankarte.js", "app/karte.js", "app/filter.js", "app/karten.js", "app/teilen.js", "app/tierlist.js", "app/live.js",
-    "app/regeln/kern.js", "app/partie.js", "app/tisch.js", "app/clans.js", "app/sets.js", "app/maker.js", "app/start.js"];
+    "app/regeln/kern.js", "app/partie.js", "app/tisch.js", "app/clans.js", "app/sets.js", "app/maker.js", "app/start.js", "app/suche.js"];
   const lade = src => new Promise((ok, fehler) => {
     const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fehler(new Error(src)); document.body.appendChild(s);
   });
