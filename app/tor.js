@@ -3,7 +3,7 @@
    group password, keeps the derived key in IndexedDB of this browser, then loads. */
 (function () {
   "use strict";
-  const SKRIPTE = ["app/fassung.js", "daten/karten.js", "daten/gruppen-clans.js", "daten/wappen.js", "app/basis.js", "app/zeichnen.js",
+  const SKRIPTE = ["app/fassung.js", "daten/karten.js", "daten/gruppen-clans.js", "daten/wappen.js", "app/basis.js", "app/korrekturen.js", "app/zeichnen.js",
     "app/clankarte.js", "app/karte.js", "app/filter.js", "app/karten.js", "app/teilen.js", "app/tierlist.js", "app/live.js",
     "app/regeln/kern.js", "app/partie.js", "app/tisch.js", "app/clans.js", "app/sets.js", "app/maker.js", "app/start.js", "app/suche.js"];
   const lade = src => new Promise((ok, fehler) => {
@@ -33,7 +33,7 @@
   async function ableiten(pw, meta) {
     const basis = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(meta.salt), iterations: meta.runden, hash: "SHA-256" },
-      basis, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      basis, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);   // encrypt: Karten für alle speichern
   }
   async function passt(key, meta) {
     try { const b = b64(meta.probe); await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12)); return true; }
@@ -60,7 +60,24 @@
       location.reload();                                       // the address with #tierlist&t=… stays
     });
   }
-  RS_TOR = { abmelden: async () => { await idb("loeschen"); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("abmelden"); location.reload(); } };
+  /* Korrekturen (für alle bearbeitete Karten) vor dem Start laden: Liste über die GitHub-Schnittstelle, Inhalt entschlüsseln */
+  async function korrekturenLaden(key) {
+    const aus = {};
+    try {
+      let kopf = { Accept: "application/vnd.github+json" };
+      try { const z = await fetch("daten/schreibschluessel.txt", { cache: "no-store" }); if (z.ok) kopf.Authorization = "Bearer " + (await z.text()).trim(); } catch (e) {}
+      const api = "https://api.github.com/repos/DanielFleger/rising-sun-kartenwerk/contents/korrekturen";
+      const r = await fetch(api + "?ref=main", { headers: kopf, cache: "no-store" });
+      if (!r.ok) return aus;                                     // noch keine Korrekturen (404) oder GitHub nicht erreichbar
+      for (const f of await r.json()) {
+        const roh = new Uint8Array(await (await fetch(api + "/" + f.name + "?ref=main", { headers: Object.assign({}, kopf, { Accept: "application/vnd.github.raw" }), cache: "no-store" })).arrayBuffer());
+        try { const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: roh.slice(0, 12) }, key, roh.slice(12)))); aus[d.id] = Object.assign(d, { datei: f.name, sha: f.sha }); }
+        catch (e) {}                                             // mit anderem Kennwort verschlüsselt: überspringen
+      }
+    } catch (e) {}
+    return aus;
+  }
+  RS_TOR = { online: false, schluessel: () => idb("lesen"), abmelden: async () => { await idb("loeschen"); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("abmelden"); location.reload(); } };
 
   (async () => {
     if (location.protocol === "file:") return starten();
@@ -74,7 +91,9 @@
     if (!navigator.serviceWorker.controller) { location.reload(); return; }   // first visit: let the worker take over
     const meta = await (await fetch("tresor/schluessel.json", { cache: "no-store" })).json();
     const key = await idb("lesen");
-    if (key && (await passt(key, meta))) return starten();
+    if (key && key.usages.includes("encrypt") && (await passt(key, meta))) {
+      RS_TOR.online = true; window.RS_KORREKTUREN = await korrekturenLaden(key); return starten();
+    }
     if (key) await idb("loeschen");                            // password changed since: ask again
     tor(meta);
   })().catch(e => meldung("Fehler beim Laden: " + e.message));

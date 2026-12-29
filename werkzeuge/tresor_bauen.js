@@ -42,6 +42,7 @@ function pruefen() {
     if (d.startsWith("tresor/")) continue;
     const t = fs.readFileSync(path.join(WURZEL, d), "utf8");
     for (const s of saetze) if (t.includes(s)) { funde.push(d + ": enthält Text „" + s + "…“"); break; }
+    if (/github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{30,}/.test(t)) funde.push(d + ": enthält einen GitHub-Schlüssel im Klartext");
   }
   return { geprueft: dateien.length, saetze: saetze.size, funde };
 }
@@ -79,6 +80,7 @@ if (process.argv.includes("--pruefen")) {
   let liste;
   try { liste = execSync("git ls-tree -r --name-only main -- " + ORDNER.join(" "), { cwd: WURZEL, encoding: "utf8" }).split("\n").filter(Boolean); }
   catch (e) { liste = ORDNER.flatMap(alleDateien).filter(p => !p.startsWith("bilder/schnitt/")); }
+  for (const extra of ["daten/schreibschluessel.txt"]) if (!liste.includes(extra) && fs.existsSync(path.join(WURZEL, extra))) liste.push(extra);   // nur verschlüsselt im Tresor
   for (const p of liste) {
     const roh = fs.readFileSync(path.join(WURZEL, p)), sha = crypto.createHash("sha256").update(roh).digest("hex"), datei = name(p) + ".bin";
     if (stand[p] && stand[p].sha === sha && fs.existsSync(path.join(TRESOR, datei))) { jetzt[p] = stand[p]; gleich++; continue; }

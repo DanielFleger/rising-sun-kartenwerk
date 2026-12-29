@@ -18,6 +18,14 @@
     return Object.assign(beispiel(), { name_de: "", name_en: "", text_de: "", text_en: "", bringt: [], wann: [] });
   }
   const feld = (n, s) => e[n + "_" + s] || e[n + "_" + (s === "de" ? "en" : "de")] || "";
+  /* Karte als Vorlage: zwei Ebenen (Hintergrund + Figur) und alle Texte und Werte der echten Karte */
+  function vorlageVon(k) {
+    return Object.assign(leer(), { ebenen: RS.ebenenFuerVorlage(k), basis: k.id, name_de: k.name.de, name_en: k.name.en, art: k.art, kosten: k.kosten || 0,
+      ueberschrift_de: k.ueberschrift_de || "", ueberschrift_en: k.ueberschrift || "", text_de: k.text.de, text_en: k.text.en,
+      einschraenkung: k.nur_fuer ? RS.L("einschraenkung", "dynastie") : "",
+      jahreszeit: (k.vorkommen[0] || {}).jahreszeit || "", bringt: k.tags.bringt.slice(), wann: k.tags.wann.slice() });
+  }
+  let umleiten = null, vorher = null;        // Korrektur für alle: Speichern geht dorthin statt zu den eigenen Karten
 
   /* Mit Vorlage: echte Karte als Hintergrund, HTML-Darstellung (wie in der Kartenliste) */
   function vorschauOriginal() {
@@ -88,7 +96,7 @@
     document.getElementById("m-vorlage").value = e.basis || "";
     document.querySelectorAll("#m-bringt .chip").forEach(c => c.classList.toggle("an", e.bringt.includes(c.dataset.wert)));
     document.querySelectorAll("#m-wann .chip").forEach(c => c.classList.toggle("an", e.wann.includes(c.dataset.wert)));
-    document.getElementById("m-speichern").textContent = RS.t(e.id ? "maker.aendern" : "maker.speichern");
+    document.getElementById("m-speichern").textContent = RS.t(umleiten ? "korrektur.speichern" : e.id ? "maker.aendern" : "maker.speichern");
     vorschau();
   }
 
@@ -269,6 +277,7 @@
   function speichern(ev) {
     ev.preventDefault();
     if (!(e.name_de || e.name_en || "").trim()) return RS.toast(RS.t("toast.nameFehlt"));
+    if (umleiten) return umleiten(Object.assign({}, e));
     const liste = RS.eigene.alle();
     const kopie = Object.assign({}, e);
     if (e.id) {
@@ -314,6 +323,14 @@
   }
 
   RS.ansichtMaker = {
+    /* Korrektur einer Karte für alle (Rechtsklick): Formular mit der Karte füllen, Speichern umleiten; danach alter Stand zurück */
+    korrekturStart(daten, beimSpeichern) {
+      vorher = e; umleiten = beimSpeichern;
+      e = daten.e ? Object.assign(leer(), daten.e) : vorlageVon(daten.karte);
+      if (daten.e) umdeuten();
+      formularFuellen();
+    },
+    korrekturEnde() { if (!umleiten) return; umleiten = null; e = vorher || beispiel(); vorher = null; formularFuellen(); },
     start() {
       const f = form();
       document.getElementById("m-kosten").innerHTML = [0, 1, 2, 3, 4, 5].map(k => '<button type="button" data-wert="' + k + '">' + k + "</button>").join("");
@@ -362,14 +379,11 @@
         vorschau();
       });
       document.getElementById("m-vorlage").addEventListener("change", ev => {
-        const k = RS.D.karten.find(x => x.id === ev.target.value);
+        const k = (RS.kartenOriginal && RS.kartenOriginal(ev.target.value)) || RS.D.karten.find(x => x.id === ev.target.value);
         if (!k) { e.basis = null; formularFuellen(); return; }
         // Vorlage = zwei Ebenen (Hintergrund + Figur); eigene hochgeladene Bilder bleiben obenauf
         const eigeneBilder = (e.ebenen || []).filter(x => x.quelle === "bild");
-        e = Object.assign(leer(), { ebenen: RS.ebenenFuerVorlage(k).concat(eigeneBilder), basis: k.id, name_de: k.name.de, name_en: k.name.en, art: k.art, kosten: k.kosten || 0,
-          ueberschrift_de: k.ueberschrift_de || "", ueberschrift_en: k.ueberschrift || "", text_de: k.text.de, text_en: k.text.en,
-          einschraenkung: k.nur_fuer ? RS.L("einschraenkung", "dynastie") : "",
-          jahreszeit: (k.vorkommen[0] || {}).jahreszeit || "", bringt: k.tags.bringt.slice(), wann: k.tags.wann.slice() });
+        e = vorlageVon(k); e.ebenen = e.ebenen.concat(eigeneBilder);
         formularFuellen();
         RS.toast(RS.t("maker.vorlageHinweis"));
       });

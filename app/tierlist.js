@@ -100,6 +100,7 @@
     else if (el.clan) d.appendChild(RS.clanKarte(el.clan));                 // Gruppen- und eigene Clans: Karte aus Ebenen
     else d.appendChild(RS.bildElement(el.karte, true));
     if (gewaehlt === el.id) d.classList.add("gewaehlt");
+    if (el.karte && el.karte.korrektur) { d.classList.add("bearbeitet"); d.title += " – " + RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(el.karte)); }
     return d;
   }
 

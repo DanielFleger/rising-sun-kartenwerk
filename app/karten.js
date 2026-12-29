@@ -31,6 +31,7 @@
       const m = document.createElement("span"); m.className = "mehrfach";
       m.textContent = sets > 1 ? RS.t("badge.sets", sets) : RS.t("badge.boxen", boxen); b.appendChild(m);
     }
+    if (k.korrektur) { const m = document.createElement("span"); m.className = "bearbeitet-zeichen"; m.textContent = "✎ " + RS.t("badge.bearbeitet"); m.title = RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(k)); b.appendChild(m); }
     const u = document.createElement("div"); u.className = "unter";
     u.innerHTML = "<b>" + RS.esc(RS.name(k)) + "</b><span>" + (k.kosten == null ? "" : k.kosten + " " + RS.ICON.M) + "</span>";
     b.appendChild(u);
@@ -74,6 +75,7 @@
       "<dl><dt>" + RS.esc(RS.t("gross.bringt")) + "</dt><dd>" + chips(k.tags.bringt, "bringt") + "</dd>" +
       "<dt>" + RS.esc(RS.t("gross.wann")) + "</dt><dd>" + chips(k.tags.wann, "wann") + "</dd>" +
       "<dt>" + RS.esc(RS.t("gross.vorkommen")) + "</dt><dd>" + vorkommen + "</dd>" +
+      (k.korrektur ? "<dt>" + RS.esc(RS.t("badge.bearbeitet")) + "</dt><dd>✎ " + RS.esc(RS.korrekturZeit(k)) + " · <small>" + RS.esc(RS.t("korrektur.rechtsklick")) + "</small></dd>" : "") +
       (k.quelle ? "<dt>" + RS.esc(RS.t("gross.quelle")) + "</dt><dd><small>" + RS.esc(RS.quelle(k)) +
         (RS.sprache === "de" && k.uebersetzung ? "<br>" + RS.esc(RS.t("gross.uebersetzung")) : "") + "</small></dd>" : "") + "</dl>";
     inhalt.append(links, rechts);
