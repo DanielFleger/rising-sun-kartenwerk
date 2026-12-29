@@ -21,7 +21,7 @@
     if (k.eigen) {
       const e = k.roh;
       const t = (feld) => (de ? e[feld + "_de"] : e[feld + "_en"]) || e[feld + "_de"] || e[feld + "_en"] || "";
-      let basis = RS.D.karten.find(x => x.id === e.basis);
+      let basis = RS.kartenOriginal ? RS.kartenOriginal(e.basis) : RS.D.karten.find(x => x.id === e.basis);   // Vorlage immer das Original, auch wenn die Karte für alle bearbeitet ist
       if (!basis) {
         // Ohne Vorlage: leere Pergament-Karte mit Vorlagen-Maßen der echten Karten
         basis = { id: "leer", virtuell: true, art: null,
@@ -63,7 +63,7 @@
   /* Bildadresse einer Ebene für die Seite (Karten-Teile als Datei, eigene Bilder als Daten-Adresse) */
   RS.ebeneQuelle = function (x) {
     if (x.quelle === "bild") return x.daten || null;
-    const karte = RS.D.karten.find(k => k.id === x.karte);
+    const karte = RS.kartenOriginal ? RS.kartenOriginal(x.karte) : RS.D.karten.find(k => k.id === x.karte);
     if (!karte) return null;
     return (karte.ebenen && karte.ebenen[x.teil]) || karte.bild.sauber;
   };

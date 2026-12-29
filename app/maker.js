@@ -133,7 +133,7 @@
   /* Alte eigene Karten (Hintergrundbild/Figur als Einzelfelder) in Ebenen umdeuten */
   function umdeuten() {
     if (Array.isArray(e.ebenen)) return;
-    const vorlage = e.basis && !e.bildDaten ? RS.karte(e.basis) : null;
+    const vorlage = e.basis && !e.bildDaten ? (RS.kartenOriginal ? RS.kartenOriginal(e.basis) : RS.karte(e.basis)) : null;
     e.ebenen = (vorlage ? RS.ebenenFuerVorlage(vorlage) : []).concat(RS.ebenenVon(e).map(x => Object.assign({}, x, { id: neueId() })));
     delete e.bildDaten; delete e.figur; delete e.figur_x; delete e.figur_y; delete e.figur_g;
   }
