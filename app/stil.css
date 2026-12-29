@@ -985,3 +985,8 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
 /* Englisch (Originalbild) so groß wie Deutsch (neu gesetzte Karte): beide füllen die Spalte (Daniel 29.12.2026) */
 .karten-detail .detail-inhalt > div > img, .tier-detail .detail-inhalt > div > img, .gross-inhalt > div > img { aspect-ratio: 819 / 1306; object-fit: cover; }   /* Kartenform vorab, wie die deutsche Karte */
 .karten-detail, .tier-detail:has(> .detail-inhalt) { scrollbar-gutter: stable; }
+/* Symbole schon vor dem Laden in voller Breite (gemessen 29.12.2026: Münze 74×76, Siegpunkt 75×43, Ronin 80×83 px) –
+   sonst misst die Karte ihren Text zu kurz und deutsche Texte laufen unten über */
+.ikon[src$="symbol-m.png"] { aspect-ratio: 74 / 76; }
+.ikon[src$="symbol-sp.png"] { aspect-ratio: 75 / 43; }
+.ikon[src$="symbol-r.png"] { aspect-ratio: 80 / 83; }

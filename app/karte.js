@@ -189,7 +189,10 @@
       for (fx = 1; fx > 0.3; fx -= 0.02) { k.style.setProperty("--fit-x", fx); if (passtText()) break; }
     }
     messplatz.removeChild(k);
-    return (passungen[schluessel] = { t: ft, x: fx, einzeilig, brechen, breit });
+    const p = { t: ft, x: fx, einzeilig, brechen, breit };
+    // nur merken, wenn die Schriften geladen sind – vorher misst der Browser mit Ersatzschrift (deutsche Texte liefen unten über)
+    if (schriftenDa) passungen[schluessel] = p;
+    return p;
   }
 
   /* Karte als HTML: <div class="rs-karte"> – klein = Kachelbild (360 px), sonst Großansicht */
@@ -240,4 +243,11 @@
   };
 
   RS.passungLeeren = () => Object.keys(passungen).forEach(k => delete passungen[k]);
+  /* Sobald die Schriften da sind: neu messen und alles einmal neu zeichnen (die Ansichten hören auf „sprache“) */
+  let schriftenDa = !document.fonts;
+  // Erst wenn die Seite samt Google-Stilvorlage geladen ist, kennt der Browser die Schriften – vorher wäre load() sofort „fertig“
+  if (document.fonts) (document.readyState === "complete" ? Promise.resolve() : new Promise(ok => window.addEventListener("load", ok, { once: true })))
+    .then(() => Promise.all(["Jost", "Shojumaru", "Yuji Boku"].map(f => document.fonts.load('400 1em "' + f + '"').catch(() => null))))
+    .then(() => document.fonts.ready)
+    .then(() => { schriftenDa = true; RS.passungLeeren(); if (RS.melden) RS.melden("sprache"); });
 })(window.RS);
