@@ -28,10 +28,12 @@ function alleDateien(ordner) {
 /* Plain-text check on exactly what git would publish: no card text, clan ability, image or source quote may appear */
 function pruefen() {
   global.window = global;
-  require(path.join(WURZEL, "daten/karten.js")); require(path.join(WURZEL, "daten/gruppen-clans.js"));
-  const D = window.RS_DATEN, saetze = new Set();
+  const saetze = new Set();
+  const mitOriginalen = fs.existsSync(path.join(WURZEL, "daten/karten.js"));   // without originals only folders and file types are checked
+  if (mitOriginalen) { require(path.join(WURZEL, "daten/karten.js")); require(path.join(WURZEL, "daten/gruppen-clans.js")); }
+  const D = window.RS_DATEN || { karten: [], clans: [] };
   D.karten.forEach(k => ["en", "de"].forEach(l => { const t = k.text && k.text[l]; if (t && t.length > 24) saetze.add(t.slice(0, 40)); }));
-  D.clans.concat(window.RS_GRUPPEN_CLANS).forEach(c => ["faehigkeit_en", "faehigkeit_de"].forEach(f => { if (c[f] && c[f].length > 24) saetze.add(c[f].slice(0, 40)); }));
+  D.clans.concat(window.RS_GRUPPEN_CLANS || []).forEach(c => ["faehigkeit_en", "faehigkeit_de"].forEach(f => { if (c[f] && c[f].length > 24) saetze.add(c[f].slice(0, 40)); }));
   const dateien = execSync("git ls-files --cached --others --exclude-standard", { cwd: WURZEL, encoding: "utf8" }).split("\n").filter(Boolean);
   const funde = [];
   for (const d of dateien) {

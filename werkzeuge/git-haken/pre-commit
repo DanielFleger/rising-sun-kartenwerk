@@ -7,3 +7,7 @@ basis=$(git rev-parse --short=8 HEAD 2>/dev/null || echo "-")
 datum=$(date "+%Y-%m-%d %H:%M")
 printf '/* Geschrieben von werkzeuge/git-haken/pre-commit bei jedem Commit – nicht von Hand ändern */\nwindow.RS_FASSUNG = { nr: %s, datum: "%s", basis: "%s" };\n' "$nr" "$datum" "$basis" > app/fassung.js
 git add app/fassung.js
+# Öffentliches Repo: nichts im Klartext hochladen (Bilder, Kartentexte, Originalordner) – sonst bricht der Commit ab
+if [ -f werkzeuge/tresor_bauen.js ]; then
+  node werkzeuge/tresor_bauen.js --pruefen || { echo "Commit abgebrochen: Klartext gefunden (siehe oben)."; exit 1; }
+fi
