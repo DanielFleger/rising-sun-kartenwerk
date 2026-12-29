@@ -889,7 +889,7 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
 .karten-detail { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; background: var(--karte, var(--papier)); border-radius: 16px; box-shadow: var(--schatten-hoch); }
 .karten-detail .schliessen { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .karten-detail .detail-inhalt { display: grid; gap: 14px; padding: 16px; }
-.karten-detail .detail-inhalt > div > img, .karten-detail .detail-inhalt > div > canvas { width: 100%; max-width: 230px; display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--schatten-hoch); }
+.karten-detail .detail-inhalt > div > img, .karten-detail .detail-inhalt > div > canvas { width: 100%; max-width: none; display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--schatten-hoch); }
 .karten-detail h3 { font-family: var(--titel); font-weight: 400; font-size: 1.35rem; margin: 0 0 4px; padding-right: 36px; }
 .karten-detail .art-zeile { color: var(--tinte-2); margin-bottom: 10px; }
 .karten-detail .kartentext { font-size: 1.02rem; background: var(--papier); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
@@ -963,7 +963,7 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
 /* Tierlist: Kartendetails in der rechten Spalte (gleicher Aufbau wie die Kartenspalte im Karten-Reiter) */
 .tier-detail:has(> .detail-inhalt) { display: block; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
 .tier-detail .detail-inhalt { display: grid; gap: 12px; }
-.tier-detail .detail-inhalt > div > img, .tier-detail .detail-inhalt > div > canvas { width: 100%; max-width: 260px; display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--schatten-hoch); }
+.tier-detail .detail-inhalt > div > img, .tier-detail .detail-inhalt > div > canvas { width: 100%; max-width: none; display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--schatten-hoch); }
 .tier-detail .detail-inhalt .art-zeile { color: var(--tinte-2); margin-bottom: 8px; }
 .tier-detail .detail-inhalt .kartentext { background: var(--papier); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
 .tier-detail .detail-inhalt .kartentext .ue { display: block; font-weight: 700; font-size: .85rem; letter-spacing: .06em; margin-bottom: 4px; }
@@ -982,3 +982,6 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
 .korrektur-inhalt .maker-eigene, .korrektur-inhalt #m-neu, .korrektur-inhalt #m-vorlage, .korrektur-inhalt label:has(#m-vorlage) { display: none; }
 .bearbeitet-zeichen { position: absolute; top: 6px; left: 6px; z-index: 2; padding: 2px 7px; border-radius: 999px; background: var(--zinnober); color: #fff; font-size: .7rem; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .marke-karte.bearbeitet::before { content: "✎"; position: absolute; top: 2px; right: 2px; z-index: 3; width: 16px; height: 16px; border-radius: 50%; background: var(--zinnober); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
+/* Englisch (Originalbild) so groß wie Deutsch (neu gesetzte Karte): beide füllen die Spalte (Daniel 29.12.2026) */
+.karten-detail .detail-inhalt > div > img, .tier-detail .detail-inhalt > div > img, .gross-inhalt > div > img { aspect-ratio: 819 / 1306; object-fit: cover; }   /* Kartenform vorab, wie die deutsche Karte */
+.karten-detail, .tier-detail:has(> .detail-inhalt) { scrollbar-gutter: stable; }

@@ -61,19 +61,22 @@
     dialog.innerHTML = '<div class="korrektur-kopf"><h2></h2><p class="leise"></p><div class="korrektur-knoepfe">' +
       '<button type="button" class="knopf hell" data-korrektur="original"></button><button type="button" class="knopf hell" data-korrektur="zu"></button></div></div><div class="korrektur-inhalt"></div>';
     document.body.appendChild(dialog);
-    dialog.addEventListener("close", zuruecklegen);
+    dialog.addEventListener("close", zuruecklegen);                // sicherheitshalber; die Wege unten rufen schliessen() selbst
+    dialog.addEventListener("cancel", ev => { ev.preventDefault(); schliessen(); });
     dialog.addEventListener("click", async ev => {
       const b = ev.target.closest("[data-korrektur]"); if (!b) return;
-      if (b.dataset.korrektur === "zu") return dialog.close();
+      if (b.dataset.korrektur === "zu") return schliessen();
       const id = dialog.dataset.id;
-      try { b.disabled = true; await entfernen(id); einsetzen(id); RS.melden("eigene"); RS.toast(RS.t("korrektur.original")); dialog.close(); }
+      try { b.disabled = true; await entfernen(id); einsetzen(id); RS.melden("eigene"); RS.toast(RS.t("korrektur.original")); schliessen(); }
       catch (e) { RS.toast(e.message); } finally { b.disabled = false; }
     });
     return dialog;
   }
+  function schliessen() { if (dialog.open) dialog.close(); zuruecklegen(); }
   function zuruecklegen() {
     const sek = document.getElementById("ansicht-maker");
-    if (platz) { platz.eltern.insertBefore(sek, platz.danach); platz = null; }
+    if (!platz) return;                                          // schon zurückgelegt
+    platz.eltern.insertBefore(sek, platz.danach); platz = null;
     sek.hidden = !/^#maker\b/.test(location.hash);
     RS.ansichtMaker.korrekturEnde();
   }
@@ -91,7 +94,7 @@
     d.querySelector(".korrektur-inhalt").appendChild(sek); sek.hidden = false;
     RS.ansichtMaker.korrekturStart(liste[id] ? { e: liste[id].e } : { karte: RS.kartenOriginal(id) }, async e => {
       const knopf = document.getElementById("m-speichern");
-      try { knopf.disabled = true; await schreiben(id, e); einsetzen(id); RS.melden("eigene"); RS.toast(RS.t("korrektur.gespeichert", e.name_de || e.name_en)); d.close(); }
+      try { knopf.disabled = true; await schreiben(id, e); einsetzen(id); RS.melden("eigene"); RS.toast(RS.t("korrektur.gespeichert", e.name_de || e.name_en)); schliessen(); }
       catch (err) { RS.toast(err.message); } finally { knopf.disabled = false; }
     });
     d.showModal();

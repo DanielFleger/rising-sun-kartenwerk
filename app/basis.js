@@ -535,7 +535,7 @@ window.RS = window.RS || {};
     img.alt = RS.name(karte);
     img.decoding = "async";
     if (!karte.eigen) {
-      img.loading = "lazy";
+      img.loading = klein ? "lazy" : "eager";                     // große Ansicht sofort laden (ohne Höhe galt sie nie als sichtbar)
       img.src = klein ? karte.bild.klein : karte.bild.gross;
       return img;
     }
