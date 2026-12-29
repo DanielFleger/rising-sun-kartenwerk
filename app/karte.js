@@ -212,7 +212,8 @@
       d.style.setProperty("--schrift-farbe", v.schrift.farbe); d.style.setProperty("--schatten-farbe", v.schrift.schattenFarbe);
     }
     d.setAttribute("role", "img"); d.setAttribute("aria-label", v.name + ". " + (v.ueberschrift ? v.ueberschrift + ". " : "") + String(v.text || "").replace(/\{(SP|M|R)\}/g, ""));
-    let html = '<img class="rs-grund" alt="" decoding="async" src="' +
+    // Großansicht: das kleine Bild (schon geladen) liegt darunter, bis das scharfe da ist – nie eine leere Karte
+    let html = '<img class="rs-grund" alt="" decoding="async"' + (v.vorlageGrund && !klein ? ' style="background:url(&quot;' + esc(v.basis.bild.sauber_klein) + '&quot;) center/100% 100%"' : "") + ' src="' +
       (v.vorlageGrund ? (klein ? v.basis.bild.sauber_klein : v.basis.bild.sauber) : "bilder/teile/leer.jpg") + '">';
     if (v.basis.virtuell && v.kanji) html += '<div class="rs-kanji">' + esc(v.kanji) + "</div>";
     if (v.ebenen && v.ebenen.length) {           // Ebenen bleiben innerhalb des Rahmens der Vorlage

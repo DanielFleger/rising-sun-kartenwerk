@@ -116,7 +116,7 @@
       await starten();
       // Alle Bilder und Daten einmal in den Zwischenspeicher des Browsers holen (sw.js); bei „Datensparen“ nur das Nötigste
       const sparen = !!(navigator.connection && navigator.connection.saveData);
-      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ vorladen: sparen ? 0 : 1 });
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ vorladen: sparen ? 0 : 2 });
       return;
     }
     if (key) await idb("loeschen");                            // password changed since: ask again

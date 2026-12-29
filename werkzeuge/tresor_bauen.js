@@ -92,12 +92,14 @@ if (process.argv.includes("--pruefen")) {
   fs.writeFileSync(path.join(TRESOR, "schluessel.json"), JSON.stringify(meta, null, 1) + "\n");
   /* Inhaltsliste für den Zwischenspeicher im Browser (sw.js): je verschlüsselter Datei eine Version (Hash der verschlüsselten
      Bytes, verrät nichts über den Inhalt) und eine Stufe – 0 = gleich nach dem Anmelden vorladen (Karten, Clans, Tierliste),
-     1 = danach (Card Maker, Spieltisch, große Bilder). Namen stehen nur gehasht darin. */
-  const ZUERST = /^(daten\/(karten|gruppen-clans|wappen)\.js|daten\/(regeln|entwurf)\/|daten\/schreibschluessel\.txt|bilder\/(karten\/klein|karten\/sauber-klein|clan-ebenen|clans|teile|brett)\/)/;
+     1 = große Kartenbilder der Detailansicht, 2 = Rest (Scans, Card Maker), 3 = nie vorladen, erst bei Bedarf (nur „Als Bild“).
+     Namen stehen nur gehasht darin. */
+  const ZUERST = /^(daten\/(karten|gruppen-clans|wappen)\.js|daten\/regeln\/|daten\/schreibschluessel\.txt|bilder\/(karten\/klein|karten\/sauber-klein|clan-ebenen|clans|teile|brett)\/)/;
+  const stufe = p => ZUERST.test(p) ? 0 : p.startsWith("bilder/karten/sauber/") ? 1 : p.startsWith("daten/") || p.startsWith("bilder/fotos-daniel/") ? 3 : 2;
   const inhalt = {};
   for (const [p, x] of Object.entries(jetzt)) {
     if (!x.v) x.v = crypto.createHash("sha256").update(fs.readFileSync(path.join(TRESOR, x.datei))).digest("hex").slice(0, 12);
-    inhalt[x.datei.replace(/\.bin$/, "")] = [x.v, ZUERST.test(p) ? 0 : 1];
+    inhalt[x.datei.replace(/\.bin$/, "")] = [x.v, stufe(p)];
   }
   fs.writeFileSync(path.join(TRESOR, "inhalt.json"), JSON.stringify(inhalt) + "\n");
   fs.writeFileSync(STAND, JSON.stringify(jetzt));

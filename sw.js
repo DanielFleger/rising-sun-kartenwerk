@@ -46,8 +46,8 @@ async function verschluesselt(n) {
   if (r.ok) await ablage.put(url, r.clone());
   return r;
 }
-/* Nach dem Start einmal alles holen, was noch fehlt: erst Stufe 0 (Karten, Clans, Tierliste), dann Stufe 1 (Card Maker,
-   Spieltisch, große Bilder). Alte Versionen fliegen raus. Höchstens 4 Abrufe gleichzeitig (eigene Wahl, damit die Seite
+/* Nach dem Start einmal alles holen, was noch fehlt: erst Stufe 0 (Karten, Clans, Tierliste), dann 1 (große
+   Kartenbilder), dann 2 (Scans, Card Maker); Stufe 3 nur bei Bedarf. Mit niedrigem Vorrang: ein Klick geht vor. Alte Versionen fliegen raus. Höchstens 4 Abrufe gleichzeitig (eigene Wahl, damit die Seite
    selbst nicht warten muss). */
 let vorladenLaeuft = null;
 function vorladen(bisStufe) {
@@ -60,7 +60,7 @@ function vorladen(bisStufe) {
       const offen = Object.entries(liste).filter(([, x]) => x[1] === stufe).map(([n, x]) => adresse(n, x[0])).filter(u => !da.has(u));
       let i = 0;
       await Promise.all([0, 1, 2, 3].map(async () => {
-        while (i < offen.length) { const u = offen[i++]; try { const r = await fetch(u); if (r.ok) await ablage.put(u, r); } catch (e) { /* nächstes Mal */ } }
+        while (i < offen.length) { const u = offen[i++]; try { const r = await fetch(u, { priority: "low" }); if (r.ok) await ablage.put(u, r); } catch (e) { /* nächstes Mal */ } }
       }));
     }
   })().finally(() => { vorladenLaeuft = null; }));

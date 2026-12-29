@@ -536,6 +536,7 @@ window.RS = window.RS || {};
     img.decoding = "async";
     if (!karte.eigen) {
       img.loading = klein ? "lazy" : "eager";                     // große Ansicht sofort laden (ohne Höhe galt sie nie als sichtbar)
+      if (!klein) img.style.background = 'url("' + karte.bild.klein + '") center/100% 100%';   // kleines Bild, bis der große Scan da ist
       img.src = klein ? karte.bild.klein : karte.bild.gross;
       return img;
     }
