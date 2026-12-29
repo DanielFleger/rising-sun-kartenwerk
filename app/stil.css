@@ -836,14 +836,9 @@ body.zieht, body.zieht * { user-select: none !important; -webkit-user-select: no
 .clans-filter .chip.an { background: var(--zinnober); border-color: var(--zinnober); color: #fff; }
 /* Clan-Karten aus Ebenen (app/clankarte.js) – Maße vom Original gemessen (werkzeuge/clan_ebenen.py: Rahmen 6,1 % der Breite) */
 .rs-clan { position: relative; container-type: inline-size; aspect-ratio: 768 / 1058; background: var(--clan); border-radius: 4% / 2.9%; overflow: hidden; }
-.rs-clan .rc-innen { position: absolute; inset: 6.1cqw 0; overflow: hidden; background: #ece2c6; }   /* Rahmen nur oben und unten (Daniel 18.10.2026) */
-.rs-clan .rc-grund, .rs-clan .rc-ton { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Hintergrund-Wappen der Originale liegt bei 45 % der Bildhöhe (abgelesen 29.12.2026 an allen acht Gründen); 10 % schiebt es
-   genau in die Kartenmitte: Bild 143,5 cqw hoch im 125,6 cqw hohen Innenfeld, (62,8 − 64,6) / (125,6 − 143,5) = 10 % */
-.rs-clan img.rc-grund { object-position: 50% 10%; }
-.rs-clan .rc-ton { background: color-mix(in srgb, var(--clan) 22%, #ecdfc2); }
-.rs-clan .rc-wasser { position: absolute; left: 50%; top: 50%; width: 140%; transform: translate(-50%, -50%); opacity: .85; }   /* mittig (Daniel 18.10.2026) */
-.rs-clan img.rc-wasser[src^="data:image/webp"], .rs-clan img.rc-wasser[src$=".png"] { opacity: .14; filter: saturate(.3) brightness(1.8); }
+.rs-clan .rc-innen { position: absolute; inset: 6.1cqw 0; overflow: hidden; background: #ede6c6; }   /* Rahmen nur oben und unten (Daniel 18.10.2026) */
+.rs-clan .rc-grund { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rs-clan .rc-muster { position: absolute; left: 50%; top: 50%; height: auto; max-width: none; transform: translate(-50%, -50%); }   /* Größe und Deckkraft: app/clankarte.js */
 .rs-clan .rc-titel { position: absolute; left: 4%; right: 4%; top: 6.5%; height: 9%; display: flex; align-items: center; justify-content: center; }
 .rs-clan .rc-titel span { font: 400 9.4cqw/1 var(--titel); color: var(--clan); white-space: nowrap; letter-spacing: .02em;
   text-shadow: .3cqw .3cqw 0 rgba(60,40,30,.55); }
