@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rising Sun Kartenwerk</title>
+<meta name="description" content="Rising Sun: Karten, Clans, Tierlist, Set-Maker, Card Maker. Privates, inoffizielles Fanprojekt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Shojumaru&family=Yuji+Boku&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/stil.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23c8372d'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="kopf">
+  <a class="marke" href="#karten" aria-label="Rising Sun">
+    <svg class="sonne" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18"/><g class="strahlen"><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M10.8 53.2l7-7M46.2 17.8l7-7"/></g></svg>
+    <span class="marke-text"><b>Rising Sun</b><small data-t="marke.unter">Kartenwerk</small></span>
+  </a>
+  <nav class="reiter" role="tablist">
+    <a href="#karten" data-ansicht="karten" role="tab" data-t="nav.karten">Karten</a>
+    <a href="#clans" data-ansicht="clans" role="tab" data-t="nav.clans">Clans</a>
+    <a href="#tierlist" data-ansicht="tierlist" role="tab" data-t="nav.tierlist">Tierlist</a>
+    <a href="#sets" data-ansicht="sets" role="tab" data-t="nav.sets">Set-Maker</a>
+    <a href="#maker" data-ansicht="maker" role="tab" data-t="nav.maker">Card Maker</a>
+    <a href="#tisch" data-ansicht="tisch" role="tab" data-t="nav.tisch">Spieltisch</a>
+  </nav>
+  <div class="sprachwahl" role="group" data-t-titel="sprache.titel">
+    <button type="button" data-sprache="de">DE</button>
+    <button type="button" data-sprache="en">EN</button>
+  </div>
+  <button class="knopf-rund" id="thema" type="button" data-t-titel="thema.titel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- Karten -->
+  <section class="ansicht" id="ansicht-karten" hidden data-detail-breit="1200">
+    <aside class="seite" id="filter-karten"></aside>
+    <div class="inhalt">
+      <div class="leiste">
+        <div class="zaehler" id="karten-zahl"></div>
+        <label class="auswahl"><span data-t="karten.sortieren">Sortieren</span>
+          <select id="karten-sortierung">
+            <option value="art" data-t="sort.art">nach Kartenart</option>
+            <option value="kosten" data-t="sort.kosten">nach Kosten</option>
+            <option value="name" data-t="sort.name">nach Name</option>
+            <option value="set" data-t="sort.set">nach Set</option>
+          </select>
+        </label>
+        <button class="knopf klein nur-handy" type="button" id="filter-oeffnen" data-t="filter.knopf">Filter</button>
+      </div>
+      <div class="raster" id="karten-raster"></div>
+    </div>
+    <aside class="karten-detail" data-karten-detail hidden><button class="knopf-rund schliessen" type="button" data-detail-zu data-t-titel="schliessen">✕</button><div class="detail-inhalt"></div></aside>
+  </section>
+
+  <!-- Clans -->
+  <section class="ansicht" id="ansicht-clans" hidden>
+    <div class="clans-kopf"><p class="hinweis" id="clans-hinweis"></p>
+      <div class="clans-filter" id="clans-filter" role="group"></div>
+      <button class="knopf" type="button" id="clans-neu" data-t="clans.neu">+ Eigenen Clan anlegen</button></div>
+    <div class="clans-raster" id="clans-raster"></div>
+  </section>
+
+  <!-- Tierlist -->
+  <section class="ansicht" id="ansicht-tierlist" hidden>
+    <div class="tier-kopf">
+      <div class="umschalter" role="group" id="tier-modus">
+        <button type="button" data-modus="karten" data-t="modus.karten">Karten</button>
+        <button type="button" data-modus="clans" data-t="modus.clans">Clans</button>
+        <button type="button" data-modus="clan" data-t="modus.clanKarten">Karten je Clan</button>
+      </div>
+      <select id="tier-clan" class="clan-auswahl" hidden data-t-titel="modus.clanWahl"></select>
+      <input class="titel-feld" id="tier-titel" maxlength="60" data-t-ph="tier.titelPh" data-t-titel="tier.titelPh">
+      <div class="tier-aktionen">
+        <button class="knopf hell live-knopf" type="button" id="tier-live" data-t="live.knopf">Live</button>
+        <button class="knopf" type="button" id="tier-teilen" data-t="tier.teilen">Teilen</button>
+        <button class="knopf hell" type="button" id="tier-laden" data-t="tier.laden">Code laden</button>
+        <button class="knopf hell" type="button" id="tier-bild" data-t="tier.bild">Als Bild</button>
+        <button class="knopf hell" type="button" id="tier-stufe" data-t="tier.stufe">+ Stufe</button>
+        <button class="knopf hell" type="button" id="tier-leeren" data-t="tier.leeren">Alles zurück</button>
+      </div>
+    </div>
+    <p class="hinweis" id="tier-hinweis"></p>
+    <div class="tier-flaeche">
+      <div class="stufen" id="stufen"></div>
+      <div class="pool-spalte">
+        <div class="pool-kopf">
+          <h2><span data-t="pool.titel">Noch nicht eingeordnet</span> <span id="pool-zahl"></span></h2>
+          <input type="search" id="pool-clan-suche" class="pool-suche" data-t-ph="tier.clanSuche" placeholder="Clan suchen …" hidden>
+          <button class="knopf klein hell" type="button" id="pool-filter-schalter" data-t="filter.knopf">Filter</button>
+        </div>
+        <div class="pool-filter" id="filter-tier" hidden></div>
+        <div class="pool" id="pool" data-ziel="pool"></div>
+      </div>
+      <aside class="tier-seite">
+        <section class="tier-detail" id="tier-detail" hidden></section>
+        <details class="karten-suche" id="karten-suche" open>
+          <summary data-t="tier.kartenSuche">Karten-Suche</summary>
+          <input type="search" id="karten-suche-feld" data-t-ph="tier.kartenSuchePh" placeholder="Name, Text, Effekt …">
+          <p class="leise klein" id="karten-suche-zahl"></p>
+          <div class="karten-suche-liste" id="karten-suche-liste"></div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Set-Maker -->
+  <section class="ansicht" id="ansicht-sets" hidden>
+    <div class="tier-kopf">
+      <input class="titel-feld" id="set-name" maxlength="50" data-t-ph="sets.namePh" data-t-titel="sets.namePh">
+      <select id="set-vorlage" class="clan-auswahl" data-t-titel="sets.vorlage"></select>
+      <label class="auswahl"><span data-t="sets.jeJahreszeit">Karten je Jahreszeit</span>
+        <input id="set-anzahl" type="number" min="1" max="12" value="5" class="zahl-feld"></label>
+      <div class="tier-aktionen">
+        <button class="knopf" type="button" id="set-speichern" data-t="sets.speichern">Speichern</button>
+        <button class="knopf hell" type="button" id="set-teilen" data-t="sets.teilen">Teilen</button>
+        <button class="knopf hell" type="button" id="set-laden" data-t="sets.laden">Code laden</button>
+        <button class="knopf hell" type="button" id="set-bild" data-t="sets.bild">Als Bild</button>
+        <button class="knopf hell" type="button" id="set-zufall" data-t="sets.zufall">Zufall</button>
+        <button class="knopf hell" type="button" id="set-neu" data-t="sets.neu">Neu</button>
+      </div>
+    </div>
+    <p class="hinweis" data-t="sets.hinweis2"></p>
+    <div class="set-flaeche">
+      <div class="set-spalten" id="set-spalten"></div>
+      <aside class="set-rechts">
+        <div class="set-auswertung" id="set-auswertung"></div>
+        <div class="set-gespeichert"><h3 data-t="sets.gespeichert">Gespeicherte Sets</h3><div id="set-liste"></div></div>
+      </aside>
+    </div>
+    <div class="set-pool-bereich">
+      <aside class="seite" id="filter-set"></aside>
+      <div>
+        <h2 class="pool-titel" data-t="sets.pool">Karten zum Hinzufügen</h2>
+        <div class="raster klein" id="set-pool"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Card Maker -->
+  <!-- Spieltisch -->
+  <section class="ansicht" id="ansicht-tisch" hidden>
+    <div class="tisch-kopf">
+      <h2 data-t="tisch.titel">Spieltisch</h2>
+      <label class="tisch-zahl"><span data-t="tisch.spielerzahl">Spieler</span> <select id="tisch-zahl"></select>
+        <small class="leise" id="tisch-zahl-hinweis"></small></label>
+      <div class="tisch-boxen" id="tisch-boxen">
+        <label><input type="checkbox" value="dynasty-invasion"> <span data-t="tisch.mitDynasty">mit Dynasty Invasion</span></label>
+        <label><input type="checkbox" value="daimyo-box"> <span data-t="tisch.mitDaimyo">mit Daimyo-Box (Fuchs)</span></label>
+        <label><input type="checkbox" value="gruppe"> <span data-t="tisch.mitGruppe">mit Clans der Gruppe</span></label>
+        <label><input type="checkbox" value="eigen"> <span data-t="tisch.mitEigenen">mit eigenen Clans</span></label>
+      </div>
+      <div class="tisch-aktionen">
+        <button class="knopf hell live-knopf" type="button" id="tisch-live" data-t="live.knopf">Live</button>
+        <button class="knopf" type="button" id="tisch-clans-wuerfeln" data-t="tisch.clansWuerfeln">Clans auswürfeln</button>
+        <button class="knopf hell" type="button" id="tisch-rueckgaengig" data-t="rueckgaengig">Rückgängig</button>
+        <button class="knopf hell" type="button" id="tisch-neu" data-t="tisch.neu">Neues Spiel</button>
+      </div>
+    </div>
+    <p class="hinweis" data-t="tisch.hinweis"></p>
+    <div class="tisch-flaeche">
+      <div class="tisch-haupt">
+      <section class="tisch-karte tisch-zug" id="tisch-zug" aria-live="polite"></section>
+      <section class="tisch-karte tisch-brett">
+        <div class="brett-kopf"><h3 data-t="tisch.brett">Spielbrett</h3>
+          <button type="button" class="knopf hell klein-knopf" id="tisch-brett-gross" data-t="partie.groesser">Brett groß anzeigen</button></div>
+        <div class="partie-brett" data-partie-brett></div>
+        <ul class="brett-provinzen" id="tisch-provinzen"></ul>
+        <p class="leise klein" data-t="tisch.brettQuelle"></p>
+      </section>
+      <div class="tisch-plaetze" id="tisch-plaetze"></div>
+      <section class="tisch-karte tisch-aufbau">
+        <h3 data-t="tisch.aufbau">Spielaufbau</h3>
+        <p class="leise klein" id="tisch-aufbau-gesperrt" data-t="partie.gesperrt" hidden></p>
+        <div class="aufbau-zeile">
+          <span class="feld-name" data-t="tisch.schreine">Schreine (4 von 7, von links nach rechts)</span>
+          <button class="knopf hell" type="button" id="tisch-schreine-losen" data-t="tisch.schreineLosen">Schreine auslosen</button>
+        </div>
+        <div class="tisch-schreine" id="tisch-schreine"></div>
+        <div class="aufbau-zeile">
+          <label><span class="feld-name" data-t="tisch.set">Kartenset</span> <select id="tisch-set"></select></label>
+          <button class="knopf hell" type="button" id="tisch-set-oeffnen" data-t="tisch.setOeffnen">Set-Maker öffnen</button>
+        </div>
+        <div class="tisch-set-inhalt" id="tisch-set-inhalt"></div>
+      </section>
+      </div>
+      <aside class="tisch-seite" data-detail-breit="1000">
+        <aside class="karten-detail" data-karten-detail hidden><button class="knopf-rund schliessen" type="button" data-detail-zu data-t-titel="schliessen">✕</button><div class="detail-inhalt"></div></aside>
+        <section class="tisch-karte">
+          <h3 data-t="partie.sitzordnung">Sitzordnung (im Uhrzeigersinn)</h3>
+          <div class="tisch-ring" id="tisch-ring"></div>
+        </section>
+        <section class="tisch-karte">
+          <h3 data-t="tisch.zeit">Jahreszeit</h3>
+          <div class="tisch-jahreszeit" id="tisch-jahreszeit"></div>
+          <ol class="tisch-phasen" id="tisch-phasen"></ol>
+        </section>
+        <section class="tisch-karte">
+          <h3 data-t="tisch.ehre">Ehrenleiste</h3>
+          <ol class="tisch-ehre" id="tisch-ehre-liste"></ol>
+        </section>
+        <section class="tisch-karte">
+          <h3 data-t="tisch.wuerfel">Würfel</h3>
+          <div class="tisch-wuerfel-feld" id="tisch-wuerfel-feld"></div>
+          <p class="leise" id="tisch-wuerfel-text"></p>
+          <div class="tisch-wuerfel-knoepfe">
+            <select id="tisch-wuerfel-zahl" aria-label="Anzahl"><option value="1">1 ×</option><option value="2">2 ×</option><option value="3">3 ×</option></select>
+            <button class="knopf" type="button" id="tisch-wuerfeln" data-t="tisch.wuerfeln">Würfeln</button>
+          </div>
+        </section>
+
+        <section class="tisch-karte">
+          <h3 data-t="tisch.protokoll">Protokoll</h3>
+          <ol class="tisch-protokoll" id="tisch-protokoll-liste"></ol>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section class="ansicht" id="ansicht-maker" hidden>
+    <form class="maker-form" id="maker-form" autocomplete="off">
+      <h2 data-t="maker.titel">Card Maker</h2>
+      <label><span data-t="maker.vorlage">Vorlage</span><select id="m-vorlage"></select></label>
+      <div class="feld">
+        <span class="feld-name" data-t="maker.texteIn">Texte bearbeiten auf</span>
+        <div class="umschalter" id="m-sprache"><button type="button" data-mspr="de">Deutsch</button><button type="button" data-mspr="en">English</button></div>
+        <small class="leise" data-t="maker.hinweisSprache"></small>
+      </div>
+      <label><span data-t="maker.name">Name</span> <input name="name"></label>
+      <div class="zwei">
+        <label><span data-t="maker.art">Kartenart</span> <select name="art"></select></label>
+        <label><span data-t="maker.jahreszeit">Jahreszeit</span> <select name="jahreszeit"></select></label>
+      </div>
+      <div class="zwei nur-art-eigen" hidden>
+        <label><span data-t="maker.artName">Name der Art</span> <input name="art_eigen"></label>
+        <label><span data-t="maker.rahmenWie">Rahmen wie</span> <select name="rahmen"></select></label>
+      </div>
+      <label class="nur-jz-eigen" hidden><span data-t="maker.jzName">Name der Jahreszeit</span> <input name="jahreszeit_eigen"></label>
+      <div class="feld">
+        <span class="feld-name" data-t="maker.kosten">Kosten</span>
+        <div class="muenz-wahl" id="m-kosten"></div>
+        <label class="mehr-kosten"><span data-t="maker.kostenMehr">oder genau</span> <input type="number" id="m-kosten-zahl" min="0" max="20" class="zahl-feld"></label>
+      </div>
+      <label><span><span data-t="maker.ueberschrift">Überschrift</span> <small data-t="maker.ueberschriftBsp"></small></span> <input name="ueberschrift"></label>
+      <label><span data-t="maker.text">Kartentext</span>
+        <textarea name="text" rows="4"></textarea>
+      </label>
+      <div class="symbol-knoepfe">
+        <span data-t="maker.einfuegen">Einfügen:</span>
+        <button type="button" data-symbol="{SP}" data-t-titel="maker.symSP"></button>
+        <button type="button" data-symbol="{M}" data-t-titel="maker.symM"></button>
+        <button type="button" data-symbol="{R}" data-t-titel="maker.symR"></button>
+        <button type="button" data-symbol="**…**" data-t-titel="maker.symFett">B</button>
+      </div>
+      <label class="nur-eigenes-bild"><span data-t="maker.kanji">Kanji</span> <input name="kanji" maxlength="3" placeholder="忍"></label>
+      <div class="feld ebenen-feld">
+        <span class="feld-name" data-t="maker.ebenen">Ebenen</span>
+        <ol class="ebenen-liste" id="m-ebenen"></ol>
+        <div class="ebenen-neu">
+          <label class="knopf hell ebene-datei"><span data-t="maker.ebeneBild">+ Bild hochladen</span><input type="file" id="m-ebene-datei" accept="image/*" hidden></label>
+          <select id="m-ebene-karte" aria-label="Karte"></select>
+        </div>
+        <div class="ebene-regler" id="m-ebene-regler" hidden>
+          <b id="m-ebene-name"></b>
+          <label><span data-t="maker.ebeneGroesse">Größe</span> <input type="range" name="ebene_g" min="0.05" max="2.5" step="0.01"></label>
+          <label><span data-t="maker.ebeneDrehung">Drehung</span> <input type="range" name="ebene_r" min="-180" max="180" step="1"></label>
+          <label><span data-t="maker.ebeneX">Links / rechts</span> <input type="range" name="ebene_x" min="-0.3" max="1.3" step="0.005"></label>
+          <label><span data-t="maker.ebeneY">Hoch / runter</span> <input type="range" name="ebene_y" min="-0.3" max="1.3" step="0.005"></label>
+          <div class="knoepfe">
+            <button type="button" class="knopf hell" id="m-ebene-fuellend" data-t="maker.ebeneFuellend">Füllend</button>
+            <button type="button" class="knopf hell" id="m-ebene-original" data-t="maker.ebeneOriginal">Zurücksetzen</button>
+            <button type="button" class="knopf hell" id="m-ebene-weg" data-t="maker.ebeneEntfernen">Entfernen</button>
+          </div>
+        </div>
+        <small class="leise" data-t="maker.ebenenHinweis"></small>
+      </div>
+      <label><span data-t="maker.einschraenkung">Einschränkung</span> <input name="einschraenkung" data-t-ph="maker.einschraenkungPh"></label>
+      <fieldset class="feld">
+        <legend class="feld-name" data-t="maker.schrift">Schrift</legend>
+        <div class="schrift-regler">
+          <label><span data-t="maker.schriftFarbe">Farbe</span> <input type="color" name="schrift_farbe" value="#1d1814"></label>
+          <label><span data-t="maker.schatten">Schatten</span> <select name="schrift_schatten">
+            <option value="leuchten" data-t="maker.schattenLeuchten">Leuchten</option>
+            <option value="schlag" data-t="maker.schattenSchlag">Schlagschatten</option>
+            <option value="kein" data-t="maker.schattenKein">Kein</option></select></label>
+          <label><span data-t="maker.schattenFarbe">Schattenfarbe</span> <input type="color" name="schrift_schattenfarbe" value="#f1e8d4"></label>
+          <button type="button" class="knopf hell" id="m-schrift-standard" data-t="maker.schriftStandard">Wie im Original</button>
+        </div>
+      </fieldset>
+      <fieldset class="feld">
+        <legend class="feld-name" data-t="maker.bringt">Bringt</legend>
+        <div class="chips" id="m-bringt"></div>
+      </fieldset>
+      <fieldset class="feld">
+        <legend class="feld-name" data-t="maker.wann">Wann</legend>
+        <div class="chips" id="m-wann"></div>
+      </fieldset>
+      <div class="maker-knoepfe">
+        <button class="knopf" type="submit" id="m-speichern">Als eigene Karte speichern</button>
+        <button class="knopf hell" type="button" id="m-png" data-t="maker.png">Als Bild speichern</button>
+        <button class="knopf hell" type="button" id="m-neu" data-t="maker.neu">Neu</button>
+      </div>
+    </form>
+    <div class="maker-vorschau">
+      <div id="m-karte" class="maker-karte" aria-label="Card Maker"></div>
+    </div>
+    <div class="maker-eigene">
+      <div class="eigene-kopf">
+        <h2><span data-t="eigene.titel">Eigene Karten</span> <span id="eigene-zahl"></span></h2>
+        <div>
+          <button class="knopf klein hell" type="button" id="eigene-export" data-t="eigene.export">Datei speichern</button>
+          <label class="knopf klein hell datei-knopf"><span data-t="eigene.import">Datei laden</span><input type="file" id="eigene-import" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <div class="raster klein" id="eigene-raster"></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="gross" id="karte-gross">
+  <div class="gross-inhalt" id="gross-inhalt"></div>
+  <button class="knopf-rund schliessen" type="button" data-schliessen data-t-titel="schliessen">✕</button>
+</dialog>
+
+<dialog class="code-dialog" id="code-dialog">
+  <h3 id="code-titel"></h3>
+  <p id="code-text"></p>
+  <textarea id="code-feld" rows="5" spellcheck="false"></textarea>
+  <div class="maker-knoepfe">
+    <button class="knopf" type="button" id="code-ok"></button>
+    <button class="knopf hell" type="button" data-schliessen data-t="schliessen">Schließen</button>
+  </div>
+</dialog>
+
+<dialog class="brett-dialog" id="brett-dialog"><button type="button" class="knopf hell" data-schliessen data-t="schliessen">Schließen</button><div class="partie-brett" data-partie-brett></div></dialog>
+
+<dialog class="code-dialog clan-dialog" id="clan-dialog">
+  <h3 data-t="clans.eigenTitel">Eigener Clan</h3>
+  <form id="clan-form" class="clan-form">
+    <div class="umschalter" id="clan-sprache"><button type="button" data-espr="de">Deutsch</button><button type="button" data-espr="en">English</button></div>
+    <small class="leise" data-t="maker.hinweisSprache"></small>
+    <label><span data-t="clans.vorlage">Vorlage (bestehenden Clan kopieren)</span> <select name="vorlage"></select></label>
+    <div class="clan-form-kopf">
+      <div id="clan-vorschau" class="clan-vorschau-karte"></div>
+      <label><span data-t="clans.feldName">Name</span> <input name="name" maxlength="40"></label>
+    </div>
+    <label><span data-t="clans.feldMotto">Motto</span> <input name="motto"></label>
+    <label><span data-t="clans.feldFaehName">Fähigkeit – Name</span> <input name="faehigkeit_name"></label>
+    <label><span data-t="clans.feldFaeh">Fähigkeit</span> <textarea name="faehigkeit" rows="3"></textarea></label>
+    <div class="zwei">
+      <label><span data-t="clans.feldFarbe">Farbe</span> <input type="color" name="farbe"></label>
+      <label><span data-t="clans.feldBild">Wappen / Bild</span> <input type="file" name="bild" accept="image/*"></label>
+    </div>
+    <label><span data-t="clans.feldGrund">Hintergrund-Bild</span> <input type="file" name="grund" accept="image/*"></label>
+    <div class="zwei"><button type="button" class="knopf hell" id="clan-bild-weg" data-t="clans.bildWeg" hidden>Bild entfernen</button>
+      <button type="button" class="knopf hell" id="clan-grund-weg" data-t="clans.grundWeg" hidden>Hintergrund entfernen</button></div>
+    <label class="haken"><input type="checkbox" name="dynastie"> <span data-t="clans.feldDynastie">Dynastie-Clan</span></label>
+    <fieldset class="clan-start"><legend data-t="clans.startTitel">Startwerte für Partien</legend>
+      <label><span data-t="clans.feldHeimat">Heimat-Provinz</span> <select name="heimat"></select></label>
+      <label><span data-t="clans.feldRang">Start-Ehrenrang</span> <input type="number" name="rang" min="1" max="20" step="1"></label>
+      <label><span data-t="clans.feldEinkommen">Einkommen</span> <input type="number" name="einkommen" min="0" max="30" step="1"></label>
+    </fieldset>
+    <div class="maker-knoepfe">
+      <button class="knopf" type="submit" data-t="maker.speichern">Speichern</button>
+      <button class="knopf hell" type="button" data-schliessen data-t="schliessen">Schließen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="code-dialog live-dialog" id="live-dialog">
+  <h3 data-t="live.titel">Live-Tierliste</h3>
+  <label class="live-name"><span data-t="live.name">Dein Name</span> <input id="live-name" maxlength="24" data-t-ph="live.namePh"></label>
+  <div id="live-aussen">
+    <p data-t="live.erklaerung"></p>
+    <button class="knopf" type="button" id="live-neu" data-t="live.neu">Neuen Raum öffnen</button>
+    <div class="live-zeile">
+      <input id="live-beitreten-code" maxlength="12" autocomplete="off" data-t-ph="live.codePh">
+      <button class="knopf hell" type="button" id="live-beitreten" data-t="live.beitreten">Beitreten</button>
+    </div>
+  </div>
+  <div id="live-innen" hidden>
+    <p><span data-t="live.raum">Raum</span> <b id="live-code" class="live-code"></b></p>
+    <div class="live-zeile">
+      <input id="live-link" readonly>
+      <button class="knopf hell" type="button" id="live-kopieren" data-t="live.kopieren">Link kopieren</button>
+    </div>
+    <p class="leise" id="live-hinweis"></p>
+    <h4 data-t="live.dabei">Dabei</h4>
+    <ul class="live-leute" id="live-leute"></ul>
+    <button class="knopf hell" type="button" id="live-verlassen" data-t="live.verlassenKnopf">Raum verlassen</button>
+  </div>
+  <p class="leise live-datenschutz" data-t="live.datenschutz"></p>
+  <div class="maker-knoepfe"><button class="knopf hell" type="button" data-schliessen data-t="schliessen">Schließen</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lade-schleier" id="lade-schleier"><svg class="sonne gross" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18"/><g class="strahlen"><path d="M32 2v10M32 52v10M2 32h10M52 32h10M10.8 10.8l7 7M46.2 46.2l7 7M10.8 53.2l7-7M46.2 17.8l7-7"/></g></svg></div>
+
+<footer class="fuss" id="fuss"></footer>
+
+<script src="app/tor.js"></script>   <!-- lädt die übrigen Skripte; online erst nach dem Gruppen-Kennwort -->
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Öffentlicher Zweig: nur Code und verschlüsselter Tresor. Originale, Quellen und Arbeitsnotizen bleiben lokal.
+bilder/
+daten/
+quellen/
+pruefung/
+recherche/
+archiv/
+PLAN.md
+regelliste.html
+.tresor-stand.json
+.grundgesetz-stand

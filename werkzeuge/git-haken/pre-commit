@@ -1,0 +1,9 @@
+#!/bin/sh
+# Fassung (Daniel 17.10.2026): jeder Commit schreibt app/fassung.js mit fortlaufender Nummer, Zeit und Vorgänger-Stand.
+# Im Live-Raum vergleichen die Browser diese Fassung und zeigen dem mit der älteren ein Band „bitte aktualisieren“.
+# Aktivieren (einmal je Klon, nur wer committet):  git config core.hooksPath werkzeuge/git-haken
+nr=$(( $(git rev-list --count HEAD 2>/dev/null || echo 0) + 1 ))
+basis=$(git rev-parse --short=8 HEAD 2>/dev/null || echo "-")
+datum=$(date "+%Y-%m-%d %H:%M")
+printf '/* Geschrieben von werkzeuge/git-haken/pre-commit bei jedem Commit – nicht von Hand ändern */\nwindow.RS_FASSUNG = { nr: %s, datum: "%s", basis: "%s" };\n' "$nr" "$datum" "$basis" > app/fassung.js
+git add app/fassung.js
