@@ -9,7 +9,13 @@
   const lade = src => new Promise((ok, fehler) => {
     const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fehler(new Error(src)); document.body.appendChild(s);
   });
-  async function starten() { for (const s of SKRIPTE) await lade(s); }
+  /* Fassung frisch holen (am Browser-Zwischenspeicher vorbei) und jede Skriptadresse damit kennzeichnen: nach einem Update
+     lädt der Browser die neuen Dateien statt älterer Kopien aus seinem Zwischenspeicher */
+  async function fassung() {
+    try { const t = await (await fetch("app/fassung.js", { cache: "no-store" })).text(); return (t.match(/nr:\s*(\d+)/) || [])[1] || ""; }
+    catch (e) { return ""; }                                     // opened from disk: no fetch, no version needed
+  }
+  async function starten() { const v = await fassung(); for (const s of SKRIPTE) await lade(v ? s + "?v=" + v : s); }
 
   function idb(art, wert) {                                     // same store as sw.js
     return new Promise((ok, fehler) => {
