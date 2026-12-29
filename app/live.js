@@ -12,6 +12,7 @@
      Alle Mitspieler müssen dieselbe Liste haben, sonst finden sie sich nicht. Messung: werkzeuge/live_vermittler_messen.mjs */
   const VERMITTLER = ["nostr-01.uid.ovh", "basspistol.org", "nos.lol", "nostr.sathoarder.com", "nostr.data.haus", "purplerelay.com",
     "nostr-01.yakihonne.com", "nostr-relay.corb.net", "nostr.islandarea.net", "bucket.coracle.social"].map(h => "wss://" + h);
+  RS.liveVermittler = VERMITTLER;                             // auch für das Signal „Karte für alle geändert“ (app/korrekturen.js)
   const ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";       // ohne 0/O und 1/I, gut vorzulesen
   const raeume = {};                                         // art -> Raum
   let offen = null;                                          // Raum, dessen Fenster gerade offen ist

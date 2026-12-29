@@ -84,12 +84,22 @@ if (process.argv.includes("--pruefen")) {
   for (const p of liste) {
     const roh = fs.readFileSync(path.join(WURZEL, p)), sha = crypto.createHash("sha256").update(roh).digest("hex"), datei = name(p) + ".bin";
     if (stand[p] && stand[p].sha === sha && fs.existsSync(path.join(TRESOR, datei))) { jetzt[p] = stand[p]; gleich++; continue; }
-    fs.writeFileSync(path.join(TRESOR, datei), await zu(roh)); jetzt[p] = { sha, datei }; neuVerschl++;
+    fs.writeFileSync(path.join(TRESOR, datei), await zu(roh)); jetzt[p] = { sha, datei }; neuVerschl++;   // Version (v) setzt die Inhaltsliste unten
   }
-  const behalten = new Set(Object.values(jetzt).map(x => x.datei).concat(["schluessel.json"]));
+  const behalten = new Set(Object.values(jetzt).map(x => x.datei).concat(["schluessel.json", "inhalt.json"]));
   let weg = 0;
   for (const f of fs.readdirSync(TRESOR)) if (!behalten.has(f)) { fs.unlinkSync(path.join(TRESOR, f)); weg++; }   // only our own generated files
   fs.writeFileSync(path.join(TRESOR, "schluessel.json"), JSON.stringify(meta, null, 1) + "\n");
+  /* Inhaltsliste für den Zwischenspeicher im Browser (sw.js): je verschlüsselter Datei eine Version (Hash der verschlüsselten
+     Bytes, verrät nichts über den Inhalt) und eine Stufe – 0 = gleich nach dem Anmelden vorladen (Karten, Clans, Tierliste),
+     1 = danach (Card Maker, Spieltisch, große Bilder). Namen stehen nur gehasht darin. */
+  const ZUERST = /^(daten\/(karten|gruppen-clans|wappen)\.js|daten\/(regeln|entwurf)\/|daten\/schreibschluessel\.txt|bilder\/(karten\/klein|karten\/sauber-klein|clan-ebenen|clans|teile|brett)\/)/;
+  const inhalt = {};
+  for (const [p, x] of Object.entries(jetzt)) {
+    if (!x.v) x.v = crypto.createHash("sha256").update(fs.readFileSync(path.join(TRESOR, x.datei))).digest("hex").slice(0, 12);
+    inhalt[x.datei.replace(/\.bin$/, "")] = [x.v, ZUERST.test(p) ? 0 : 1];
+  }
+  fs.writeFileSync(path.join(TRESOR, "inhalt.json"), JSON.stringify(inhalt) + "\n");
   fs.writeFileSync(STAND, JSON.stringify(jetzt));
   console.log("Tresor: " + Object.keys(jetzt).length + " Dateien (" + neuVerschl + " neu verschlüsselt, " + gleich + " unverändert, " + weg + " entfernt).");
 })().catch(e => { console.error("FEHLER: " + e.message); process.exit(1); });

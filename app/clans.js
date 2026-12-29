@@ -33,6 +33,7 @@
       karte.innerHTML =
         '<div class="clan-kopf"><span data-clan-karte></span><div><h3>' + RS.esc(RS.clanName(c)) + "</h3>" +
         '<p class="leise">' + RS.esc(c.eigen ? RS.t("clans.eigenerClan") : RS.boxName(c.box)) + (c.dynastie ? " · " + RS.esc(RS.t("clans.dynastie")) : "") + "</p>" +
+        (c.korrektur ? '<p class="leise klein">✎ ' + RS.esc(RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(c))) + "</p>" : "") +
         (RS.clanMotto(c) ? '<p class="motto">' + RS.esc(RS.zitat(RS.clanMotto(c))) + "</p>" : "") + "</div></div>" +
         (c.start && c.start.heimat ? '<p class="leise klein">' + RS.esc(RS.t("tisch.startWerte", ((RS.D.brett || {}).provinzen || []).reduce((n, p) => p.id === c.start.heimat ? p.name : n, c.start.heimat),
           c.start.einkommen === "" ? "?" : c.start.einkommen, c.start.rang === "" ? "?" : c.start.rang)) + "</p>" : "") +
@@ -54,7 +55,7 @@
   }
 
   /* ---------- Eigenen Clan anlegen / bearbeiten ---------- */
-  let entwurf = null, espr = "de";
+  let entwurf = null, espr = "de", korrektur = null;              // korrektur: Clan für alle bearbeiten (app/korrekturen.js)
   const leerClan = () => ({ id: null, eigen: true, box: "eigen", name_de: "", name_en: "", motto_de: "", motto: "", faehigkeit_name_de: "",
     faehigkeit_name: "", faehigkeit_de: "", faehigkeit_en: "", farbe: "#8f5a3c", bild: "", dynastie: false,
     start: { heimat: "", rang: "", einkommen: "", status: "eigen" } });
@@ -73,7 +74,7 @@
     f.elements.heimat.value = st.heimat || ""; f.elements.rang.value = st.rang === "" || st.rang == null ? "" : st.rang; f.elements.einkommen.value = st.einkommen === "" || st.einkommen == null ? "" : st.einkommen;
     document.querySelectorAll("#clan-sprache button").forEach(b => b.classList.toggle("an", b.dataset.espr === espr));
     vorschau();
-    document.getElementById("clan-bild-weg").hidden = !entwurf.bild;
+    document.getElementById("clan-bild-weg").hidden = korrektur ? !/^data:/.test(entwurf.wappen || "") : !entwurf.bild;
     document.getElementById("clan-grund-weg").hidden = !entwurf.grund;
     f.elements.grund.value = "";
     f.elements.vorlage.innerHTML = '<option value="">' + RS.esc(RS.t("clans.vorlageLeer")) + "</option>" +
@@ -93,7 +94,24 @@
     entwurf.grund = c.grund || "";
     formularFuellen();
   }
+  /* Beschriftung des Fensters: eigener Clan oder Korrektur für alle */
+  function dialogKopf() {
+    const d = document.getElementById("clan-dialog"), k = korrektur;
+    d.querySelector("h3").textContent = k ? k.titel : RS.t("clans.eigenTitel");
+    const h = document.getElementById("clan-korrektur-hinweis"); h.hidden = !k; h.textContent = k ? k.hinweis : "";
+    d.querySelector('[name="vorlage"]').closest("label").hidden = !!k;
+    d.querySelector('[type="submit"]').textContent = RS.t(k ? "korrektur.speichern" : "maker.speichern");
+    const z = document.getElementById("clan-original"); z.hidden = !(k && k.zurueck); z.textContent = RS.t("korrektur.zurueck");
+  }
+  const KORREKTUR_FELDER = ["name_de", "name_en", "motto_de", "motto", "faehigkeit_name_de", "faehigkeit_name", "faehigkeit_de", "faehigkeit_en",
+    "farbe", "dynastie", "start", "wappen", "bild", "grund"];
+  function korrekturOeffnen(k) {
+    korrektur = k; entwurf = JSON.parse(JSON.stringify(k.clan)); espr = RS.sprache;
+    formularFuellen(); dialogKopf();
+    document.getElementById("clan-dialog").showModal();
+  }
   function oeffnen(id, vorlage) {
+    korrektur = null; dialogKopf();
     const vorhanden = id && RS.eigeneClans.alle().find(c => c.id === id);
     entwurf = vorhanden ? JSON.parse(JSON.stringify(vorhanden)) : leerClan();
     if (vorlage) { espr = RS.sprache; vorlageUebernehmen(vorlage); }
@@ -139,13 +157,26 @@
     document.getElementById("clan-grund-weg").addEventListener("click", () => { entwurf.grund = ""; formularFuellen(); });
     f.elements.bild.addEventListener("change", async ev => {
       const datei = ev.target.files[0]; if (!datei) return;
-      try { entwurf.bild = await bildLesen(datei); formularFuellen(); } catch (e) { RS.toast(e.message); }
+      try { entwurf.bild = await bildLesen(datei); if (korrektur) entwurf.wappen = entwurf.bild; formularFuellen(); } catch (e) { RS.toast(e.message); }
     });
-    document.getElementById("clan-bild-weg").addEventListener("click", () => { entwurf.bild = ""; formularFuellen(); });
+    document.getElementById("clan-bild-weg").addEventListener("click", () => {
+      if (korrektur) { entwurf.wappen = korrektur.original.wappen || ""; entwurf.bild = korrektur.original.bild || ""; } else entwurf.bild = "";
+      formularFuellen();
+    });
+    /* Speichern oder Zurücksetzen für alle; der Knopf bleibt gesperrt, bis GitHub geantwortet hat */
+    async function fuerAlle(knopf, tun) {
+      knopf.disabled = true;
+      try { await tun(); d.close(); } catch (e) { RS.toast(e.message); } finally { knopf.disabled = false; }
+    }
+    document.getElementById("clan-original").addEventListener("click", ev => { if (korrektur && korrektur.zurueck) fuerAlle(ev.currentTarget, korrektur.zurueck); });
     document.getElementById("clan-sprache").addEventListener("click", ev => { const b = ev.target.closest("[data-espr]"); if (b) { espr = b.dataset.espr; formularFuellen(); } });
     f.addEventListener("submit", ev => {
       ev.preventDefault();
-      if (!(entwurf.name_de || entwurf.name_en).trim()) return RS.toast(RS.t("clans.nameFehlt"));
+      if (!(entwurf.name_de || entwurf.name_en || "").trim()) return RS.toast(RS.t("clans.nameFehlt"));
+      if (korrektur) {
+        const e = {}; KORREKTUR_FELDER.forEach(k => { if (entwurf[k] !== undefined) e[k] = entwurf[k]; });
+        return fuerAlle(f.querySelector('[type="submit"]'), () => korrektur.speichern(e));
+      }
       const liste = RS.eigeneClans.alle();
       if (!entwurf.id) {
         const kurz = (entwurf.name_en || entwurf.name_de).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "clan";
@@ -159,6 +190,7 @@
   }
 
   RS.ansichtClans = {
+    korrektur: korrekturOeffnen, bearbeiten: id => oeffnen(id),
     start() {
       dialogStart();
       document.getElementById("clans-neu").addEventListener("click", () => oeffnen(null));

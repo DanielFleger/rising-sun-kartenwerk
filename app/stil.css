@@ -211,7 +211,7 @@ dialog::backdrop { background: rgba(15,10,6,.6); backdrop-filter: blur(3px); }
   box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s, box-shadow .15s; background: var(--papier);
   position: relative; flex: none;
 }
-.marke-karte.clan { width: 72px; }
+.marke-karte.clan { width: 72px; aspect-ratio: 768 / 1058; }   /* Maß der Clan-Karte: vorher war die Karte breiter als ihr Feld, rechts abgeschnitten und außermittig */
 .marke-karte > img, .marke-karte > canvas { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .marke-karte .rs-karte { pointer-events: none; }
 .marke-karte:hover { transform: translateY(-3px) scale(1.06); box-shadow: 0 6px 14px rgba(0,0,0,.3); z-index: 2; }
@@ -369,7 +369,7 @@ p.klein, .klein { font-size: .82rem; }
 .pool-titel { margin: 0 0 12px; }
 
 /* ---- Lade-Schleier ---- */
-.lade-schleier { position: fixed; inset: 0; z-index: 300; background: var(--papier); display: grid; place-items: center; transition: opacity .35s; }
+.lade-schleier { position: fixed; inset: 0; z-index: 300; background: var(--papier); display: grid; place-items: center; }
 .lade-schleier.weg { opacity: 0; pointer-events: none; }
 .sonne.gross { width: 80px; height: 80px; }
 .lade-schleier .strahlen { transform-origin: 32px 32px; animation: drehen 3s linear infinite; }
@@ -838,19 +838,23 @@ body.zieht, body.zieht * { user-select: none !important; -webkit-user-select: no
 .rs-clan { position: relative; container-type: inline-size; aspect-ratio: 768 / 1058; background: var(--clan); border-radius: 4% / 2.9%; overflow: hidden; }
 .rs-clan .rc-innen { position: absolute; inset: 6.1cqw 0; overflow: hidden; background: #ece2c6; }   /* Rahmen nur oben und unten (Daniel 18.10.2026) */
 .rs-clan .rc-grund, .rs-clan .rc-ton { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Hintergrund-Wappen der Originale liegt bei 45 % der Bildhöhe (abgelesen 29.12.2026 an allen acht Gründen); 10 % schiebt es
+   genau in die Kartenmitte: Bild 143,5 cqw hoch im 125,6 cqw hohen Innenfeld, (62,8 − 64,6) / (125,6 − 143,5) = 10 % */
+.rs-clan img.rc-grund { object-position: 50% 10%; }
 .rs-clan .rc-ton { background: color-mix(in srgb, var(--clan) 22%, #ecdfc2); }
 .rs-clan .rc-wasser { position: absolute; left: 50%; top: 50%; width: 140%; transform: translate(-50%, -50%); opacity: .85; }   /* mittig (Daniel 18.10.2026) */
 .rs-clan img.rc-wasser[src^="data:image/webp"], .rs-clan img.rc-wasser[src$=".png"] { opacity: .14; filter: saturate(.3) brightness(1.8); }
 .rs-clan .rc-titel { position: absolute; left: 4%; right: 4%; top: 6.5%; height: 9%; display: flex; align-items: center; justify-content: center; }
 .rs-clan .rc-titel span { font: 400 9.4cqw/1 var(--titel); color: var(--clan); white-space: nowrap; letter-spacing: .02em;
   text-shadow: .3cqw .3cqw 0 rgba(60,40,30,.55); }
-.rs-clan .rc-wappen { position: absolute; left: 50%; top: 45%; width: 68%; height: 50%; object-fit: contain; transform: translate(-50%, -50%); }
+.rs-clan .rc-wappen { position: absolute; left: 50%; top: 50%; width: 68%; height: 44%;   /* mittig (Daniel 29.12.2026) */
+   object-fit: contain; transform: translate(-50%, -50%); }
 .rs-clan .rc-buchstabe { display: grid; place-items: center; font: 400 40cqw/1 var(--titel); color: var(--clan); }
-.rs-clan .rc-motto { position: absolute; left: 12%; right: 12%; top: 76%; text-align: center; font: 500 6.2cqw/1.15 var(--schrift); color: #1b1612; }
+.rs-clan .rc-motto { position: absolute; left: 12%; right: 12%; top: 77.5%; text-align: center; font: 500 6.2cqw/1.15 var(--schrift); color: #1b1612; }
 .rs-clan .rc-rang { position: absolute; right: 0; bottom: 0; width: 18%; aspect-ratio: 1; background: var(--clan); border-top-left-radius: 100%;
   display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 6cqw 4cqw 0; font: 400 7cqw/1 var(--titel); color: #fff; box-sizing: border-box; }
 .clan-kopf .rs-clan { width: 92px; flex: 0 0 92px; }
-.marke-karte.clan .rs-clan { height: 100%; width: auto; }
+.marke-karte.clan .rs-clan { width: 100%; }
 .clan-vorschau-karte { width: 120px; flex: 0 0 120px; }
 .tier-detail { display: grid; grid-template-columns: 110px 1fr; gap: 12px; margin-bottom: 12px; padding: 12px; border-radius: 12px; background: var(--flaeche); box-shadow: var(--schatten); }
 .tier-detail h3 { margin: 0 0 4px; font-family: var(--titel); font-weight: 400; }

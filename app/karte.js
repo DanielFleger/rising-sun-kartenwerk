@@ -191,7 +191,7 @@
     messplatz.removeChild(k);
     const p = { t: ft, x: fx, einzeilig, brechen, breit };
     // nur merken, wenn die Schriften geladen sind – vorher misst der Browser mit Ersatzschrift (deutsche Texte liefen unten über)
-    if (schriftenDa) passungen[schluessel] = p;
+    if (schriftenDa) { passungen[schluessel] = p; passungAblegen(); } else vorlaeufig = true;
     return p;
   }
 
@@ -244,10 +244,24 @@
 
   RS.passungLeeren = () => Object.keys(passungen).forEach(k => delete passungen[k]);
   /* Sobald die Schriften da sind: neu messen und alles einmal neu zeichnen (die Ansichten hören auf „sprache“) */
-  let schriftenDa = !document.fonts;
+  let schriftenDa = !document.fonts, vorlaeufig = false;
+  /* Gemessene Passungen bleiben im Browser (je Fassung und Kartentext): das Messen aller 83 Karten kostet sonst bei jedem Laden
+     rund 0,2 s (gemessen 29.12.2026) */
+  const ABLAGE = "rs-passungen", STAND = String((window.RS_FASSUNG && RS_FASSUNG.nr) || "");
+  try { const a = JSON.parse(localStorage.getItem(ABLAGE) || "null"); if (a && a.stand === STAND) Object.assign(passungen, a.werte); } catch (e) { /* leer anfangen */ }
+  RS.passungenBekannt = Object.keys(passungen).length > 0;       // dann muss der Start nicht auf die Schriften warten
+  let ablegenGeplant = false;
+  function passungAblegen() {
+    if (ablegenGeplant) return;
+    ablegenGeplant = true;
+    Promise.resolve().then(() => {                               // einmal je Zeichendurchgang schreiben, nicht je Karte
+      ablegenGeplant = false;
+      try { localStorage.setItem(ABLAGE, JSON.stringify({ stand: STAND, werte: passungen })); } catch (e) { /* voll: nur im Speicher */ }
+    });
+  }
   // Erst wenn die Seite samt Google-Stilvorlage geladen ist, kennt der Browser die Schriften – vorher wäre load() sofort „fertig“
   if (document.fonts) (document.readyState === "complete" ? Promise.resolve() : new Promise(ok => window.addEventListener("load", ok, { once: true })))
     .then(() => Promise.all(["Jost", "Shojumaru", "Yuji Boku"].map(f => document.fonts.load('400 1em "' + f + '"').catch(() => null))))
     .then(() => document.fonts.ready)
-    .then(() => { schriftenDa = true; RS.passungLeeren(); if (RS.melden) RS.melden("sprache"); });
+    .then(() => { schriftenDa = true; if (vorlaeufig && RS.melden) RS.melden("sprache"); });   // nur neu zeichnen, wenn ohne Schrift gemessen wurde
 })(window.RS);

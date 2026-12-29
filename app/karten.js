@@ -96,7 +96,8 @@
     if (!d.open) d.showModal();
   };
   document.addEventListener("click", ev => { const x = ev.target.closest("[data-detail-zu]"); if (x) { const s = x.closest("[data-karten-detail]"); s.hidden = true; delete s.dataset.karte; } });
-  RS.hoeren && RS.hoeren("sprache", () => document.querySelectorAll("[data-karten-detail]:not([hidden])").forEach(s => { const k = RS.karte(s.dataset.karte); if (k) RS.kartenDetail(k, s.querySelector(".detail-inhalt")); }));
+  const detailNeu = () => document.querySelectorAll("[data-karten-detail]:not([hidden])").forEach(s => { const k = RS.karte(s.dataset.karte); if (k) RS.kartenDetail(k, s.querySelector(".detail-inhalt")); });
+  if (RS.hoeren) { RS.hoeren("sprache", detailNeu); RS.hoeren("eigene", detailNeu); }   // „eigene“: auch wenn jemand anderes die Karte gerade ändert
 
   RS.ansichtKarten = {
     start() {

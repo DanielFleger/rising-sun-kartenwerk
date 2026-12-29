@@ -1,7 +1,7 @@
 /* Tierlist in drei Modi:
    karten – alle Karten bewerten; clans – die Clans bewerten;
    clan   – Karten für EINEN Clan bewerten (Synergie bis Anti-Synergie, Daniel 11.10.2026).
-   Ziehen per Zeiger (Maus und Finger), Antippen als Ersatz, Teilen per Code, Export als Bild. */
+   Ziehen per Zeiger (Maus und Finger), Antippen zeigt Details, Teilen per Code, Export als Bild. */
 (function (RS) {
   "use strict";
   const STANDARD = [["S", "#e05a4f"], ["A", "#ef8f4a"], ["B", "#f2c14e"], ["C", "#9cc66b"], ["D", "#6aa5d9"]];
@@ -76,6 +76,7 @@
     text.innerHTML = "<h3>" + RS.esc(RS.clanName(c)) + "</h3>" +
       (prov ? '<p class="leise klein">' + RS.esc(RS.t("tisch.startWerte", prov, c.start.einkommen, c.start.rang)) + "</p>" : "") +
       "<p><b>" + RS.esc(RS.t("clans.faehigkeit")) + "</b> " + RS.esc(RS.clanFaehigkeit(c)) + "</p>" +
+      (c.korrektur ? '<p class="leise klein">✎ ' + RS.esc(RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(c))) + "</p>" : "") +
       '<p class="leise klein">' + RS.esc(c.eigen ? RS.t("clans.eigenerClan") : RS.boxName(c.box)) + "</p>";
     feld.appendChild(text);
   }
@@ -96,11 +97,11 @@
     const d = document.createElement("div");
     d.className = "marke-karte" + (el.clan ? " clan" : "");
     d.dataset.id = el.id; d.title = el.name; d.tabIndex = 0;
-    if (el.clan && el.clan.bild && !el.clan.eigen) { const i = new Image(); i.src = el.clan.bild; i.alt = el.name; d.appendChild(i); }
-    else if (el.clan) d.appendChild(RS.clanKarte(el.clan));                 // Gruppen- und eigene Clans: Karte aus Ebenen
+    if (el.clan) d.appendChild(RS.clanKarte(el.clan));                      // alle Clans als Karte aus Ebenen (mittig, bearbeitbar)
     else d.appendChild(RS.bildElement(el.karte, true));
     if (gewaehlt === el.id) d.classList.add("gewaehlt");
-    if (el.karte && el.karte.korrektur) { d.classList.add("bearbeitet"); d.title += " – " + RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(el.karte)); }
+    const was = el.karte || el.clan;
+    if (was && was.korrektur) { d.classList.add("bearbeitet"); d.title += " – " + RS.t("korrektur.bearbeitetAm", RS.korrekturZeit(was)); }
     return d;
   }
 
@@ -281,7 +282,7 @@
   async function alsBild() {
     RS.toast(RS.t("toast.bildBau"));
     await RS.exportVorbereiten();
-    const adresse = async id => modus === "clans" ? (window.RS_BILDER["clan:" + id] || RS.clanBild(RS.clan(id))) : await RS.exportAdresse(RS.karte(id));
+    const adresse = async id => modus === "clans" ? ((!(RS.clan(id) || {}).korrektur && window.RS_BILDER["clan:" + id]) || RS.clanBild(RS.clan(id))) : await RS.exportAdresse(RS.karte(id));
     const B = 1600, LABEL = 170, KW = modus === "clans" ? 104 : 92, KH = Math.round(KW * 1306 / 819), LUECKE = 8, RAND = 24;
     const proReihe = Math.max(1, Math.floor((B - LABEL - 2 * RAND - LUECKE) / (KW + LUECKE)));
     const hoehen = z.stufen.map(s => Math.max(1, Math.ceil(s.ids.length / proReihe)) * (KH + LUECKE) + LUECKE);
@@ -334,11 +335,10 @@
       document.addEventListener("selectstart", ev => { if (zug) ev.preventDefault(); });   // Karte festhalten markiert keinen Text
       wurzel.addEventListener("dragstart", ev => { if (ev.target.closest(".marke-karte")) ev.preventDefault(); });
       if (window.ResizeObserver) new ResizeObserver(() => namenAnpassen()).observe(document.getElementById("stufen"));
-      wurzel.addEventListener("dblclick", ev => { const m = ev.target.closest(".stufe .marke-karte"); if (m) verschieben(m.dataset.id, "pool"); });
+      // Kein Zurücklegen per Doppelklick mehr (Entscheidung 29.12.2026) – zurück in den Pool nur durch Ziehen
       wurzel.addEventListener("click", ev => {
         if (ev.target.closest(".marke-karte")) return;
-        const feld = ev.target.closest("[data-ziel]");
-        if (feld && gewaehlt) verschieben(gewaehlt, feld.dataset.ziel, null);
+        // Antippen zeigt nur die Details; verschoben wird nur durch Ziehen (Entscheidung 29.12.2026)
         const knopf = ev.target.closest("[data-tun]");
         if (knopf) {
           const id = knopf.closest(".stufe").dataset.stufe, i = z.stufen.findIndex(s => s.id === id);

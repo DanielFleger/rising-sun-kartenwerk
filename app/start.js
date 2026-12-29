@@ -53,7 +53,8 @@
   async function los() {
     RS.uebersetzeSeite(); fuss();
     const warten = [];
-    if (document.fonts && document.fonts.ready) warten.push(Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]));
+    // nur beim ersten Besuch einer Fassung: danach sind die Textmaße gemerkt (app/karte.js) und die Seite steht sofort
+    if (!RS.passungenBekannt && document.fonts && document.fonts.ready) warten.push(Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]));
     await Promise.all(warten);
     RS.zeichnen.leeren();
     RS.ansichtKarten.start();
@@ -66,6 +67,7 @@
     window.addEventListener("hashchange", zeigen);
     zeigen();
     document.getElementById("lade-schleier").classList.add("weg");
+    performance.mark("rs-fertig");                             // zum Nachmessen: Seite bedienbar
   }
   los();
 })(window.RS);

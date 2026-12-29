@@ -6,8 +6,10 @@
   const SKRIPTE = ["app/fassung.js", "daten/karten.js", "daten/gruppen-clans.js", "daten/wappen.js", "app/basis.js", "app/korrekturen.js", "app/zeichnen.js",
     "app/clankarte.js", "app/karte.js", "app/filter.js", "app/karten.js", "app/teilen.js", "app/tierlist.js", "app/live.js",
     "app/regeln/kern.js", "app/partie.js", "app/tisch.js", "app/clans.js", "app/sets.js", "app/maker.js", "app/start.js", "app/suche.js"];
+  /* async = false: alle Dateien laden gleichzeitig, laufen aber in der Reihenfolge der Liste (vorher eine nach der anderen –
+     über das Internet je Datei eine Wartezeit) */
   const lade = src => new Promise((ok, fehler) => {
-    const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fehler(new Error(src)); document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = src; s.async = false; s.onload = ok; s.onerror = () => fehler(new Error(src)); document.body.appendChild(s);
   });
   /* Fassung frisch holen (am Browser-Zwischenspeicher vorbei) und jede Skriptadresse damit kennzeichnen: nach einem Update
      lädt der Browser die neuen Dateien statt älterer Kopien aus seinem Zwischenspeicher */
@@ -15,7 +17,7 @@
     try { const t = await (await fetch("app/fassung.js", { cache: "no-store" })).text(); return (t.match(/nr:\s*(\d+)/) || [])[1] || ""; }
     catch (e) { return ""; }                                     // opened from disk: no fetch, no version needed
   }
-  async function starten() { const v = await fassung(); for (const s of SKRIPTE) await lade(v ? s + "?v=" + v : s); }
+  async function starten() { const v = await fassung(); await Promise.all(SKRIPTE.map(s => lade(v ? s + "?v=" + v : s))); }
 
   function idb(art, wert) {                                     // same store as sw.js
     return new Promise((ok, fehler) => {
@@ -60,24 +62,42 @@
       location.reload();                                       // the address with #tierlist&t=… stays
     });
   }
-  /* Korrekturen (für alle bearbeitete Karten) vor dem Start laden: Liste über die GitHub-Schnittstelle, Inhalt entschlüsseln */
-  async function korrekturenLaden(key) {
-    const aus = {};
-    try {
-      let kopf = { Accept: "application/vnd.github+json" };
-      try { const z = await fetch("daten/schreibschluessel.txt", { cache: "no-store" }); if (z.ok) kopf.Authorization = "Bearer " + (await z.text()).trim(); } catch (e) {}
-      const api = "https://api.github.com/repos/DanielFleger/rising-sun-kartenwerk/contents/korrekturen";
-      const r = await fetch(api + "?ref=main", { headers: kopf, cache: "no-store" });
-      if (!r.ok) return aus;                                     // noch keine Korrekturen (404) oder GitHub nicht erreichbar
-      for (const f of await r.json()) {
-        const roh = new Uint8Array(await (await fetch(api + "/" + f.name + "?ref=main", { headers: Object.assign({}, kopf, { Accept: "application/vnd.github.raw" }), cache: "no-store" })).arrayBuffer());
-        try { const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: roh.slice(0, 12) }, key, roh.slice(12)))); aus[d.id] = Object.assign(d, { datei: f.name, sha: f.sha }); }
-        catch (e) {}                                             // mit anderem Kennwort verschlüsselt: überspringen
-      }
-    } catch (e) {}
+  /* Korrekturen (für alle bearbeitete Karten): Die Seite startet sofort mit dem zuletzt bekannten Stand aus diesem Browser;
+     app/korrekturen.js gleicht danach im Hintergrund mit GitHub ab (vorher wartete der Start 1,2 s auf drei Abfragen
+     nacheinander, gemessen 29.12.2026). Hier nur das Holen: Liste in einer Abfrage, geänderte Dateien gleichzeitig. */
+  const ABLAGE = "rs-korrekturen";
+  const REPO = "https://api.github.com/repos/DanielFleger/rising-sun-kartenwerk", API = REPO + "/contents/korrekturen";
+  let kopfDa = null;
+  function kopf() {
+    return kopfDa || (kopfDa = fetch("daten/schreibschluessel.txt", { cache: "no-store" }).then(async z => {
+      const k = { Accept: "application/vnd.github+json" }; if (z.ok) k.Authorization = "Bearer " + (await z.text()).trim(); return k;
+    }).catch(() => ({ Accept: "application/vnd.github+json" })));
+  }
+  /* bekannt: id -> { id, e, zeit, datei, sha }. Liefert den neuen Stand oder null, wenn GitHub nicht erreichbar war */
+  async function korrekturenHolen(bekannt) {
+    const key = await idb("lesen"); if (!key) return null;
+    const k = await kopf();
+    const r = await fetch(API + "?ref=main", { headers: k, cache: "no-store" });
+    if (r.status === 404) return {};                           // noch keine Korrekturen
+    if (!r.ok) return null;
+    const alt = Object.values(bekannt || {}), aus = {};
+    await Promise.all((await r.json()).map(async f => {
+      const gleich = alt.find(x => x.datei === f.name && x.sha === f.sha);
+      if (gleich) { aus[gleich.id] = gleich; return; }
+      try {
+        // als base64 über die Prüfsumme holen: im Rohformat hält GitHub manche verschlüsselte Datei für Text und wandelt die Bytes um
+        // (gemessen 29.12.2026: 733 statt 494 Bytes, Entschlüsseln scheitert)
+        const blob = await (await fetch(REPO + "/git/blobs/" + f.sha, { headers: k })).json();
+        const roh = b64(blob.content.replace(/\s/g, ""));
+        const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: roh.slice(0, 12) }, key, roh.slice(12))));
+        aus[d.id] = Object.assign(d, { datei: f.name, sha: f.sha });
+      } catch (e) {}                                             // anderes Kennwort oder kaputt: überspringen
+    }));
     return aus;
   }
-  RS_TOR = { online: false, schluessel: () => idb("lesen"), abmelden: async () => { await idb("loeschen"); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("abmelden"); location.reload(); } };
+  function ausAblage() { try { return JSON.parse(localStorage.getItem(ABLAGE) || "{}"); } catch (e) { return {}; } }
+  RS_TOR = { online: false, ABLAGE, korrekturenHolen, schluessel: () => idb("lesen"),
+    abmelden: async () => { await idb("loeschen"); localStorage.removeItem(ABLAGE); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("abmelden"); location.reload(); } };
 
   (async () => {
     if (location.protocol === "file:") return starten();
@@ -92,7 +112,12 @@
     const meta = await (await fetch("tresor/schluessel.json", { cache: "no-store" })).json();
     const key = await idb("lesen");
     if (key && key.usages.includes("encrypt") && (await passt(key, meta))) {
-      RS_TOR.online = true; window.RS_KORREKTUREN = await korrekturenLaden(key); return starten();
+      RS_TOR.online = true; window.RS_KORREKTUREN = ausAblage();
+      await starten();
+      // Alle Bilder und Daten einmal in den Zwischenspeicher des Browsers holen (sw.js); bei „Datensparen“ nur das Nötigste
+      const sparen = !!(navigator.connection && navigator.connection.saveData);
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ vorladen: sparen ? 0 : 1 });
+      return;
     }
     if (key) await idb("loeschen");                            // password changed since: ask again
     tor(meta);
