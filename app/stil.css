@@ -959,3 +959,13 @@ body:has(#ansicht-tierlist:not([hidden])) main { max-width: 2400px; }
   color: var(--tinte-2); background: transparent; border: 2px dashed var(--linie); border-radius: var(--rund); cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
 .stufe-neu span { font-size: 1.8rem; line-height: 1; font-weight: 400; }
 .stufe-neu:hover, .stufe-neu:focus-visible { color: var(--zinnober); border-color: var(--zinnober); background: rgba(217,69,47,.05); outline: none; }
+/* Tierlist: Kartendetails in der rechten Spalte (gleicher Aufbau wie die Kartenspalte im Karten-Reiter) */
+.tier-detail:has(> .detail-inhalt) { display: block; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
+.tier-detail .detail-inhalt { display: grid; gap: 12px; }
+.tier-detail .detail-inhalt > div > img, .tier-detail .detail-inhalt > div > canvas { width: 100%; max-width: 260px; display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--schatten-hoch); }
+.tier-detail .detail-inhalt .art-zeile { color: var(--tinte-2); margin-bottom: 8px; }
+.tier-detail .detail-inhalt .kartentext { background: var(--papier); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+.tier-detail .detail-inhalt .kartentext .ue { display: block; font-weight: 700; font-size: .85rem; letter-spacing: .06em; margin-bottom: 4px; }
+.tier-detail .detail-inhalt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: .92rem; }
+.tier-detail .detail-inhalt dt { color: var(--tinte-2); }
+.tier-detail .detail-inhalt dd { margin: 0; }

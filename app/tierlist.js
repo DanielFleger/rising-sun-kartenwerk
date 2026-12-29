@@ -63,8 +63,13 @@
   function detailZeigen() {
     const feld = document.getElementById("tier-detail"); if (!feld) return;
     const c = modus === "clans" && gewaehlt ? RS.clan(gewaehlt) : null;
-    feld.hidden = modus !== "clans"; feld.textContent = "";
-    if (!c) { if (modus === "clans") feld.innerHTML = '<p class="leise">' + RS.esc(RS.t("tier.clanWaehlen")) + "</p>"; return; }
+    feld.hidden = false; feld.textContent = "";
+    if (modus !== "clans") {                                     // Karten: dieselbe Detailansicht wie im Karten-Reiter
+      const k = gewaehlt && RS.karte(gewaehlt);
+      if (!k) { feld.innerHTML = '<p class="leise">' + RS.esc(RS.t("tier.karteWaehlen")) + "</p>"; return; }
+      const inhalt = document.createElement("div"); inhalt.className = "detail-inhalt"; feld.appendChild(inhalt); RS.kartenDetail(k, inhalt); return;
+    }
+    if (!c) { feld.innerHTML = '<p class="leise">' + RS.esc(RS.t("tier.clanWaehlen")) + "</p>"; return; }
     feld.appendChild(RS.clanKarte(c));
     const prov = c.start && c.start.heimat ? ((RS.D.brett || {}).provinzen || []).reduce((n, p) => p.id === c.start.heimat ? p.name : n, c.start.heimat) : null;
     const text = document.createElement("div");
@@ -73,18 +78,6 @@
       "<p><b>" + RS.esc(RS.t("clans.faehigkeit")) + "</b> " + RS.esc(RS.clanFaehigkeit(c)) + "</p>" +
       '<p class="leise klein">' + RS.esc(c.eigen ? RS.t("clans.eigenerClan") : RS.boxName(c.box)) + "</p>";
     feld.appendChild(text);
-  }
-  /* Karten-Suche in der Seitenspalte (Daniel 18.10.2026): über alle Karten, standardmäßig offen, einklappbar; Klick zeigt die Karte groß */
-  function kartenSuche() {
-    const feld = document.getElementById("karten-suche-feld"), liste = document.getElementById("karten-suche-liste"); if (!feld || !liste) return;
-    const worte = feld.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const treffer = RS.alleKarten().filter(k => !worte.length || worte.every(w => [k.name.en, k.name.de, k.text && k.text.en, k.text && k.text.de, RS.L("art", k.art)].join(" ").toLowerCase().includes(w)));
-    document.getElementById("karten-suche-zahl").textContent = RS.t("tier.kartenTreffer", treffer.length);
-    liste.textContent = "";
-    treffer.slice(0, 120).forEach(k => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "karten-suche-karte"; b.dataset.gross = k.id; b.title = RS.name(k);
-      b.appendChild(RS.bildElement(k, true)); liste.appendChild(b);
-    });
   }
   RS.kartePasstZuClan = function (karte, clan) {
     if (!clan) return true;
@@ -176,7 +169,6 @@
     const pool = document.getElementById("pool");
     pool.textContent = "";
     detailZeigen();
-    kartenSuche();
     const clanWort = (document.getElementById("pool-clan-suche") || {}).value || "";
     const clanPasst = e => !clanWort.trim() || clanWort.toLowerCase().split(/\s+/).filter(Boolean).every(w =>
       [e.clan.name_de, e.clan.name_en, e.clan.faehigkeit_de, e.clan.faehigkeit_en, e.clan.motto, e.clan.motto_de].join(" ").toLowerCase().includes(w));
@@ -362,11 +354,6 @@
       });
       document.getElementById("tier-clan").addEventListener("change", ev => modusWechseln("clan", ev.target.value));
       document.getElementById("pool-clan-suche").addEventListener("input", () => zeichnen());
-      document.getElementById("karten-suche-feld").addEventListener("input", () => kartenSuche());
-      document.getElementById("karten-suche-liste").addEventListener("click", ev => { const k = ev.target.closest("[data-gross]"); if (k) RS.grossAnsicht(k.dataset.gross); });
-      const ks = document.getElementById("karten-suche");                       // eingeklappt/offen merken (Standard: offen)
-      ks.open = RS.speicher.lesen("tier.kartenSucheOffen", true);
-      ks.addEventListener("toggle", () => RS.speicher.schreiben("tier.kartenSucheOffen", ks.open));
       wurzel.addEventListener("keydown", ev => {
         if (ev.target.classList.contains("stufe-name") && ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); }
         const m = ev.target.closest(".marke-karte");
